@@ -23,7 +23,7 @@ test.describe.serial('FrontOffice Setup - Cashiering Parameters - GL Accounts', 
     expect(user).toBeDefined();
 
     logger.info('Logging in and selecting property for GL Accounts create/delete flow');
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     await glAccountsPage.runGLAccountCreateDeleteFlow();
 

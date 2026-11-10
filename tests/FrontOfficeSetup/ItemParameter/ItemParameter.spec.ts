@@ -25,7 +25,7 @@ test.describe.serial('Item Parameters - All Screens', () => {
 
       logger.info(`Executing Item Parameters for: ${screen}`);
 
-      await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+      await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
       await itemPage.runFlow();
 

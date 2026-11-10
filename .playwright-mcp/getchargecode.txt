@@ -1,0 +1,32 @@
+#35 [POST] https://qc2.prologicfirst.in/Webwish_API/api/Master/ChargeCode/GetChargeCode
+
+  General
+    status:    [200] 
+    duration:  68ms
+    type:      xhr
+    mimeType:  application/json
+
+  Request headers
+    authcode: test2@123
+    authorization: Bearer LydHvA5lWUG0sCEj+qiO6FDNaFmHAoCHornOlYTjq/wMy2dMZR0x049aXimzg2Ki
+    propkey: 1qJ8Qd-2lX2U$5GLWNhqehk7CfLGeU8L33xTcx6ujhhkXsR3maB1$A==
+    referer: https://qc2.prologicfirst.in/Webwish_APP/pms/SystemSetup/SSNC04_CPCHRGCODE
+    sec-ch-ua: "Not:A-Brand";v="8", "Chromium";v="156", "Google Chrome";v="156"
+    propertyid: WBR00
+    clientid: 
+    sec-ch-ua-mobile: ?0
+    sec-ch-ua-platform: "Windows"
+    user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+    accept: application/json, text/plain, */*
+    userid: SACH
+    content-type: application/json
+
+  Response headers
+    client-cache: x3azodPvFCv7tOOMcxdMo51T9IXAmKgZFWH36vwWQ8rChuTPDrRULT6qq+1JK3fcCwYNfy7fpwYbbw7gE4gLRKhnOePkU7fqADQ6N5uXOXg=
+    date: Mon, 02 Nov 2026 10:36:45 GMT
+    content-type: application/json; charset=utf-8
+    x-powered-by: ASP.NET
+    server: Microsoft-IIS/10.0
+
+Call browser_network_request with part="request-body" to read the request body.
+Call browser_network_request with part="response-body" to read the response body.

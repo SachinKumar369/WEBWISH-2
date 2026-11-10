@@ -31,7 +31,7 @@ test.describe.serial('Profiles - All Screens', () => {
 
       logger.info(`Executing Profiles for: ${screen}`);
 
-      await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+      await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
       await profilePage.runFlow();
 

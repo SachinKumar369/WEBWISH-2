@@ -13,7 +13,7 @@ contains only test code, no application source.
 
 | Task | Read |
 |---|---|
-| Availability tests (grid capture, allotment, OOO, recreate, groups, booking → cancel → availability restored) | [references/availability.md](references/availability.md) |
+| Availability tests (grid capture, allotment, OOO, recreate, groups, booking → cancel → availability restored), incl. the AVAIL suite for Availablity.xlsx (`src/pages/AVAIL`, `tests/AVAIL`) | [references/availability.md](references/availability.md) |
 | Availability Management → Revise Availability / Over-Under Booking / calendar drag | [references/revise-availability.md](references/revise-availability.md) |
 | Inspecting the live UI to find locators (logged-in browser + CDP probes) | [references/exploring-live-ui.md](references/exploring-live-ui.md) |
 

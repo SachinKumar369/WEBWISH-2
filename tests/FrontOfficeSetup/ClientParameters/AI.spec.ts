@@ -12,7 +12,7 @@ test('AI Universal Automation - All Parameter Setup', async ({ page, context }) 
   const user = await testDataManager.getUserCredentials('all');
   expect(user).toBeDefined();
 
-  await login.loginWithPropertySelection(user.username, user.password, 2);
+  await login.loginWithPropertySelection(user.username, user.password, 0);
 
   await ai.runAll();
 

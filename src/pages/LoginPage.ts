@@ -235,66 +235,20 @@ export class LoginPage extends BasePage {
    * Handle property selection page
    * @param propertyIdentifier - Can be index (0, 1, 2) or code ('WDUBI', 'WEBIN', 'WEBBE')
    * If not provided, will select first property (index 0)
+   *
+   * If the user has only one property, the app auto-selects it and skips the selection page,
+   * so nothing is clicked (see SelectProperty.selectPropertyIfRequired).
    */
   async handlePropertySelection(propertyIdentifier?: number | string): Promise<string | undefined> {
     try {
       logger.info('🏢 Handling property selection...');
-
-      const selectProperty = new SelectProperty(this.page, this.context);
-
-      // Wait for property selection page
-      try {
-        await selectProperty.waitForPropertySelectionPageToLoad(10000);
-      } catch (error) {
-        logger.warn('Property selection page did not appear, may already be logged in');
-        return;
-      }
-
-      // List all available properties
-      await selectProperty.listAllProperties();
-      const properties = await selectProperty.getAllPropertiesFromPage();
-
-      let selectedPropertyCode: string | undefined;
-
-      // Select property
-      if (propertyIdentifier === undefined) {
-        // Default: select first property (index 0)
-        logger.info('📍 No property specified, selecting first property (index 0)');
-        await selectProperty.selectPropertyAtIndex(0);
-        selectedPropertyCode = properties[0]?.code;
-      } else if (typeof propertyIdentifier === 'number') {
-        // Select by index
-        await selectProperty.selectPropertyAtIndex(propertyIdentifier);
-        selectedPropertyCode = properties[propertyIdentifier]?.code;
-      } else {
-        // Select by code
-        await selectProperty.selectPropertyByCode(propertyIdentifier);
-        selectedPropertyCode =
-          properties.find(property => property.code.toUpperCase() === propertyIdentifier.toUpperCase())?.code ??
-          propertyIdentifier.toUpperCase();
-      }
-
-      if (!selectedPropertyCode) {
-        selectedPropertyCode = await this.getSelectedPropertyIdFromFooter();
-      }
-
-      logger.info(`✅ Property selected successfully${selectedPropertyCode ? `: ${selectedPropertyCode}` : ''}`);
+      const selectedPropertyCode = await new SelectProperty(this.page, this.context).selectPropertyIfRequired(propertyIdentifier);
+      logger.info(`✅ Property ready${selectedPropertyCode ? `: ${selectedPropertyCode}` : ''}`);
       return selectedPropertyCode;
     } catch (error) {
       logger.error(`Failed to handle property selection: ${error}`);
       throw error;
     }
-  }
-
-  private async getSelectedPropertyIdFromFooter(): Promise<string | undefined> {
-    const footerText = await this.page.getByRole('contentinfo').textContent().catch(() => null);
-
-    if (!footerText) {
-      return undefined;
-    }
-
-    const match = footerText.match(/Property Id:\s*([A-Za-z0-9_-]+)/i);
-    return match?.[1];
   }
 
   /**

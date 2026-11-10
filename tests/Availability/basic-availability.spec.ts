@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import logger from '../../src/core/Logger';
 import { LoginPage } from '../../src/pages/LoginPage';
-import { RecreateAvailabilityPage, AvailabilityGridData } from '../../src/pages/Availability/RecreateAvailabilityPage';
-import { AvailabilityManagementPage } from '../../src/pages/ManagerFunction/AvailabilityManagementPage';
+import { RecreateAvailabilityPage, AvailabilityGridData, RoomAvailability } from '../../src/pages/Availability/RecreateAvailabilityPage';
+import { ReviseAvailabilityPage, RevisionByDate, daysInclusive, toIsoDate } from '../../src/pages/Availability/ReviseAvailabilityPage';
 import { getPropertyByIndexFromExcel } from '../../src/utils/PropertyDataProvider';
 import { getUserByIndexFromExcel } from '../../src/utils/UserDataProvider';
 
@@ -41,7 +41,7 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
     logger.info(`User from Excel: ${user!.username} (index ${user!.index})`);
 
     // ── Pick property from Excel by index ──
-    const property = getPropertyByIndexFromExcel(3);
+    const property = getPropertyByIndexFromExcel(0);
     expect(property).toBeDefined();
     logger.info(`Property from Excel: ${property!.code} (index ${property!.index})`);
 
@@ -110,7 +110,7 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
    * 12. Re-open availability grid via Quick Access
    * 13. Verify the selected room type's available count decreased by 1
    */
-  test.only('SU_AVAIL_002: Book a room and verify availability count decreases by 1', async ({ page, context }) => {
+  test('SU_AVAIL_002: Book a room and verify availability count decreases by 1', async ({ page, context }) => {
     test.setTimeout(15 * 60 * 1000); // 15 minute timeout
 
     const loginPage = new LoginPage(page, context);
@@ -122,7 +122,7 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
     logger.info(`User from Excel: ${user!.username} (index ${user!.index})`);
 
     // ── Pick property from Excel by index ──
-    const property = getPropertyByIndexFromExcel(3);
+    const property = getPropertyByIndexFromExcel(0);
     expect(property).toBeDefined();
     logger.info(`Property from Excel: ${property!.code} (index ${property!.index})`);
 
@@ -221,7 +221,7 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
     logger.info(`User from Excel: ${user!.username} (index ${user!.index})`);
 
     // ── Pick property from Excel by index ──
-    const property = getPropertyByIndexFromExcel(3);
+    const property = getPropertyByIndexFromExcel(0);
     expect(property).toBeDefined();
     logger.info(`Property from Excel: ${property!.code} (index ${property!.index})`);
 
@@ -322,7 +322,7 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
     logger.info(`User from Excel: ${user!.username} (index ${user!.index})`);
 
     // ── Pick property from Excel by index ──
-    const property = getPropertyByIndexFromExcel(3);
+    const property = getPropertyByIndexFromExcel(0);
     expect(property).toBeDefined();
     logger.info(`Property from Excel: ${property!.code} (index ${property!.index})`);
 
@@ -419,7 +419,7 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
     logger.info(`User from Excel: ${user!.username} (index ${user!.index})`);
 
     // ── Pick property from Excel by index ──
-    const property = getPropertyByIndexFromExcel(3);
+    const property = getPropertyByIndexFromExcel(0);
     expect(property).toBeDefined();
     logger.info(`Property from Excel: ${property!.code} (index ${property!.index})`);
 
@@ -495,33 +495,36 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
    * SU_AVAIL_006: Overbooking flow via Availability Management.
    *
    * This test verifies the complete overbooking workflow:
-   *  1. Login with Excel user + property (WEBWE)
+   *  1. Login with Excel user + property
    *  2. Open Quick Access (eye/watch button) → click Availability
    *  3. Fetch availability of ALL room types from the grid and log each detail
    *  4. Close the Availability popup via Close button
    *  5. Search for "Availability Management" via header search and open it
-   *  6. Filter screen opens automatically → select current business year + any room type → click Apply
-   *  7. Click on the current business date in the calendar (S M T W T F S grid)
-   *  8. A popup opens → click Yes
-   *  9. Click "Revise Availability" button
-   * 10. In type dropdown select "Overbooking" and enter value 10
-   * 11. Click Save → success message appears → click OK
-   * 12. Click eye/watch button → click Availability
-   * 13. Verify the availability for the selected room type increased by the overbooking value
+   *  6. Filter opens automatically (Year pre-filled) → select a room type → Apply;
+   *     use the first room type with no existing Over/Underbooking (business date → 31 Dec)
+   *  7. Drag-select business date → 31 Dec on the year calendar
+   *  8. "Do you want to select more days to update?" → No (opens Set Restrictions)
+   *  9. Tick "Revise Availability", Type "Over Booking", value 10
+   * 10. Save → "Details created/updated successfully." → OK
+   * 11. Click eye/watch button → click Availability
+   * 12. Verify the room type's availability = initial + 10 on the business date
+   * 13. Cleanup: reset the revision to 0 for the same range
    *
-   * Validated via Playwright MCP on 2026-09-21 against QC2 environment.
-   * Quick Access button: generic element at bottom-right (.side-button.shadow-lg)
-   * Header search: textbox with placeholder "Search..." → type "ava" → click "Availability Management"
-   * Filter dialog: "Room Type Availability Filter" appears automatically after opening the page
-   * Calendar: Month rows with S M T W T F S cells; click the cell matching the business date day
-   * Confirmation popup: "Do you want to select more days to update?" → Yes
+   * Uses the verified ReviseAvailabilityPage (QC2, 2026-10-18). The revision value is
+   * ABSOLUTE (not cumulative), so only a room type without an existing revision is used;
+   * that way initial + 10 is the right expectation and resetting to 0 restores QC data exactly.
    */
   test('SU_AVAIL_006: Overbooking flow via Availability Management', async ({ page, context }) => {
     test.setTimeout(20 * 60 * 1000); // 20 minute timeout
 
+    // The Availability Management year grid only renders on a wide window; headless defaults to 800×600
+    if (process.env.HEADED === 'false') {
+      await page.setViewportSize({ width: 1920, height: 1080 });
+    }
+
     const loginPage = new LoginPage(page, context);
     const recreateAvailabilityPage = new RecreateAvailabilityPage(page, context);
-    const availabilityManagementPage = new AvailabilityManagementPage(page, context);
+    const revisePage = new ReviseAvailabilityPage(page, context);
 
     // ── Pick user from Excel by index ──
     const user = getUserByIndexFromExcel(1);
@@ -529,15 +532,20 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
     logger.info(`User from Excel: ${user!.username} (index ${user!.index})`);
 
     // ── Pick property from Excel by index ──
-    const property = getPropertyByIndexFromExcel(3);
+    const property = getPropertyByIndexFromExcel(0);
     expect(property).toBeDefined();
     logger.info(`Property from Excel: ${property!.code} (index ${property!.index})`);
 
     // ── Variables to track state across steps ──
     let initialGridData: AvailabilityGridData;
-    let selectedRoomType: string;
-    let initialAvailableCount: number;
+    let candidateRoomTypes: RoomAvailability[] = [];
+    let selectedRoomType!: string;
+    let initialAvailableCount!: number;
+    let businessDate!: Date;
+    let yearEnd!: Date;
+    let revisionApplied = false;
     const OVERBOOKING_VALUE = 10;
+    const SUCCESS_MESSAGE = 'Details created/updated successfully.';
 
     // ═══════════════════════════════════════════════════════════
     // Step 1: Login with user + property from Excel
@@ -578,13 +586,14 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
       logger.info(`Occupancy %: ${initialGridData!.occupancyPercent[0]}`);
       logger.info(`Total Available: ${initialGridData!.totalAvailable[0]}`);
 
-      // Pick the first room type with positive availability for the overbooking test
-      const candidates = initialGridData!.roomTypes.filter(r => r.totalAvailable > 0);
-      expect(candidates.length).toBeGreaterThan(0);
-      selectedRoomType = candidates[0].roomType;
-      initialAvailableCount = candidates[0].totalAvailable;
-
-      logger.info(`Selected room type for overbooking: "${selectedRoomType}" (${initialAvailableCount} available)`);
+      // Candidates: room types with availability on every grid day, most available first.
+      // The final pick (no existing revision) happens in Availability Management (Step 6).
+      const minAvailable = (r: RoomAvailability) => Math.min(...r.availableRooms);
+      candidateRoomTypes = initialGridData!.roomTypes
+        .filter(r => minAvailable(r) > 0)
+        .sort((a, b) => minAvailable(b) - minAvailable(a));
+      expect(candidateRoomTypes.length).toBeGreaterThan(0);
+      logger.info(`Candidate room types: ${candidateRoomTypes.map(r => r.roomType).join(', ')}`);
     });
 
     // ═══════════════════════════════════════════════════════════
@@ -595,124 +604,242 @@ test.describe('Availability - Basic Availability (No Bookings)', () => {
       await recreateAvailabilityPage.closeAvailabilityModal();
     });
 
-    // ═══════════════════════════════════════════════════════════
-    // Step 5: Search for "Availability Management" via header search and open it
-    // ═══════════════════════════════════════════════════════════
-    await test.step('Step 5: Open Availability Management via header search', async () => {
-      logger.info('Step 5: Searching for and opening Availability Management');
-      await availabilityManagementPage.openAvailabilityManagement();
+    try {
+      // ═══════════════════════════════════════════════════════════
+      // Step 5: Search for "Availability Management" via header search and open it
+      // ═══════════════════════════════════════════════════════════
+      await test.step('Step 5: Open Availability Management via header search', async () => {
+        logger.info('Step 5: Searching for and opening Availability Management');
+        await revisePage.openAvailabilityManagement();
+      });
+
+      // ═══════════════════════════════════════════════════════════
+      // Step 6: Filter – Year is pre-filled with the business year; select a room type → Apply.
+      // Use the first candidate with NO existing Over/Underbooking from the business date
+      // to 31 Dec: the revision is absolute, so replacing someone else's revision can fail
+      // ("Total Rooms cannot be less than Max Booked Rooms. (2761)") and the 0-reset in
+      // the cleanup would not restore it.
+      // ═══════════════════════════════════════════════════════════
+      await test.step('Step 6: Apply filter for a room type without an existing revision', async () => {
+        businessDate = await revisePage.getBusinessDate();
+        yearEnd = new Date(businessDate.getFullYear(), 11, 31);
+
+        for (const [i, candidate] of candidateRoomTypes.entries()) {
+          logger.info(`Step 6: Applying filter for room type "${candidate.roomType}"`);
+          if (i === 0) {
+            // The filter panel is already open from Step 5
+            await revisePage.selectRoomTypeAndApply(candidate.roomType);
+          } else {
+            // Switch room type via the toolbar Filter button
+            await revisePage.ensureRoomTypeCalendar(candidate.roomType);
+          }
+          const existing: RevisionByDate = await revisePage.getRevisionByDate();
+          if (existing.size === 0) {
+            selectedRoomType = candidate.roomType;
+            initialAvailableCount = candidate.totalAvailable;
+            break;
+          }
+          logger.info(`  "${candidate.roomType}" already has Over/Underbooking on ${existing.size} day(s) → skipping`);
+        }
+
+        expect(selectedRoomType, 'A room type without an existing Over/Underbooking should exist').toBeDefined();
+        logger.info(`Selected room type for overbooking: "${selectedRoomType}" (${initialAvailableCount} available)`);
+      });
+
+      // ═══════════════════════════════════════════════════════════
+      // Step 7: Drag-select business date → 31 Dec on the year calendar
+      // ═══════════════════════════════════════════════════════════
+      await test.step('Step 7: Select business date → 31 Dec in the calendar', async () => {
+        logger.info('Step 7: Drag-selecting business date → 31 Dec');
+        const selectedDays = await revisePage.selectDateRangeByDrag(businessDate, yearEnd);
+        expect(selectedDays).toBe(daysInclusive(businessDate, yearEnd));
+      });
+
+      // ═══════════════════════════════════════════════════════════
+      // Step 8: "Do you want to select more days to update?" → No
+      // ═══════════════════════════════════════════════════════════
+      await test.step('Step 8: Answer No on the "select more days" popup', async () => {
+        logger.info('Step 8: Answering No → opens Set Restrictions');
+        expect(await revisePage.getMoreDaysPromptText()).toContain('Do you want to select more days to update?');
+        await revisePage.answerMoreDaysPrompt(false);
+      });
+
+      // ═══════════════════════════════════════════════════════════
+      // Step 9–10: Revise Availability → Over Booking 10 → Save → OK
+      // ═══════════════════════════════════════════════════════════
+      await test.step(`Step 9: Revise Availability → Over Booking ${OVERBOOKING_VALUE} → Save`, async () => {
+        logger.info(`Step 9: Over Booking by ${OVERBOOKING_VALUE}`);
+        const message = await revisePage.reviseAvailability('Over Booking', OVERBOOKING_VALUE);
+        expect(message).toBe(SUCCESS_MESSAGE);
+        revisionApplied = true;
+        await revisePage.confirmResultPopup();
+
+        // The calendar labels refresh a moment after the save → poll for the new value
+        await expect.poll(
+          async () => (await revisePage.getRevisionByDate()).get(toIsoDate(businessDate)),
+          { message: 'Calendar should show the Over/Underbooking on the business date', timeout: 20000 },
+        ).toBe(OVERBOOKING_VALUE);
+      });
+
+      // ═══════════════════════════════════════════════════════════
+      // Step 11: Click eye/watch button → click Availability
+      // ═══════════════════════════════════════════════════════════
+      await test.step('Step 11: Re-open Availability grid via Quick Access', async () => {
+        logger.info('Step 11: Re-opening Quick Access panel and Availability grid');
+        await recreateAvailabilityPage.openQuickAccessPanel();
+        await recreateAvailabilityPage.clickAvailabilityQuickLink();
+      });
+
+      // ═══════════════════════════════════════════════════════════
+      // Step 12: Verify availability = base + overbooking value
+      // ═══════════════════════════════════════════════════════════
+      await test.step('Step 12: Verify availability updated after overbooking', async () => {
+        logger.info('Step 12: Capturing updated availability grid');
+
+        const updatedGridData = await recreateAvailabilityPage.captureAvailabilityGrid();
+        await recreateAvailabilityPage.closeAvailabilityModal();
+
+        const updatedRoom = updatedGridData.roomTypes.find(r => r.roomType === selectedRoomType);
+        expect(updatedRoom).toBeDefined();
+
+        const updatedAvailableCount = updatedRoom!.totalAvailable;
+        const expectedAvailableCount = initialAvailableCount + OVERBOOKING_VALUE;
+
+        logger.info(`═══════════════════════════════════════════════`);
+        logger.info(`Overbooking Verification Summary:`);
+        logger.info(`  Room Type:           ${selectedRoomType}`);
+        logger.info(`  Initial Available:   ${initialAvailableCount}`);
+        logger.info(`  Overbooking Value:   +${OVERBOOKING_VALUE}`);
+        logger.info(`  Expected Available:  ${expectedAvailableCount}`);
+        logger.info(`  Actual Available:    ${updatedAvailableCount}`);
+        logger.info(`═══════════════════════════════════════════════`);
+
+        expect(updatedAvailableCount).toBe(expectedAvailableCount);
+
+        logger.info(`✅ Availability for "${selectedRoomType}" correctly updated: ${initialAvailableCount} → ${updatedAvailableCount} (+${OVERBOOKING_VALUE} overbooking)`);
+      });
+
+      // Take a final screenshot
+      await page.screenshot({ path: 'screenshots/SU_AVAIL_006.png', fullPage: true });
+    } finally {
+      // ═══════════════════════════════════════════════════════════
+      // Step 13: Cleanup – reset the revision to 0 so shared QC data is restored
+      // ═══════════════════════════════════════════════════════════
+      if (revisionApplied) {
+        await test.step('Step 13: Cleanup – reset Revise Availability to 0', async () => {
+          logger.info('Step 13: Resetting Revise Availability to 0 for business date → 31 Dec');
+          await recreateAvailabilityPage.closeAvailabilityModal().catch(() => undefined);
+          await revisePage.ensureRoomTypeCalendar(selectedRoomType);
+          const { message } = await revisePage.reviseAvailabilityForRange(businessDate, yearEnd, 'Over Booking', 0);
+          expect(message).toBe(SUCCESS_MESSAGE);
+        });
+      }
+    }
+  });
+
+  /**
+   * SU_AVAIL_007: Start a booking, cancel it BEFORE confirmation, and verify the
+   * availability of the selected room type is unchanged.
+   *
+   * Steps:
+   *  1. Login with property selection (Excel user + property)
+   *  2. Open Quick Access → Availability → capture the grid (BEFORE)
+   *  3. Pick a room type with > 2 available rooms
+   *  4. Close modal → Guest Management → New Reservation → Next → "+" one room
+   *     → Next → fill Last Name on Guest Details
+   *  5. Click Close on Guest Details (NOT Confirm & Continue) → Room Selection
+   *     → Close → back on Guest Management (nothing saved)
+   *  6. Re-open Quick Access → Availability → capture the grid (AFTER)
+   *  7. Verify BEFORE and AFTER are identical for the selected room type
+   *     (every grid day) and the property's Total Available is unchanged
+   */
+  test('SU_AVAIL_007: Cancel a booking before confirmation and verify availability is unchanged', async ({ page, context }) => {
+    test.setTimeout(15 * 60 * 1000); // 15 minute timeout
+
+    const loginPage = new LoginPage(page, context);
+    const recreateAvailabilityPage = new RecreateAvailabilityPage(page, context);
+
+    // ── Pick user from Excel by index ──
+    const user = getUserByIndexFromExcel(1);
+    expect(user).toBeDefined();
+    logger.info(`User from Excel: ${user!.username} (index ${user!.index})`);
+
+    // ── Pick property from Excel by index ──
+    const property = getPropertyByIndexFromExcel(0);
+    expect(property).toBeDefined();
+    logger.info(`Property from Excel: ${property!.code} (index ${property!.index})`);
+
+    let beforeGrid!: AvailabilityGridData;
+    let afterGrid!: AvailabilityGridData;
+    let selectedRoomType!: string;
+    let abandonResult!: Awaited<ReturnType<RecreateAvailabilityPage['runAbandonedBookingFlow']>>;
+
+    // ── Step 1: Login with user + property from Excel ──
+    await test.step('Login with user + property from Excel', async () => {
+      logger.info('Step 1: Logging in with user and property selection');
+      await loginPage.loginWithPropertySelection(user!.username, user!.password, property!.index);
     });
 
-    // ═══════════════════════════════════════════════════════════
-    // Step 6: Filter screen – select current business year & room type, then Apply
-    // The filter dialog "Room Type Availability Filter" opens automatically.
-    // Year is pre-selected to current business year. Select any room type and click Apply.
-    // ═══════════════════════════════════════════════════════════
-    await test.step('Step 6: Apply filter for current business year and room type', async () => {
-      logger.info('Step 6: Applying filter for current business year and room type');
-
-      const businessDate = await availabilityManagementPage.getBusinessDate();
-      const year = businessDate.split('/')[2];
-      const startDate = `01/01/${year}`;
-      const endDate = `31/12/${year}`;
-
-      logger.info(`Business year: ${year}, Date range: ${startDate} to ${endDate}`);
-
-      // Select property and apply (this handles the filter dialog)
-      await availabilityManagementPage.selectPropertyAndApply(property!.code);
-
-      // Select advance date range for the full business year
-      await availabilityManagementPage.selectAdvanceDateRange({ startDate, endDate });
-
-      // Confirm "Do you want to select more days to update?" prompt
-      await availabilityManagementPage.confirmMoreDaysUpdate();
-    });
-
-    // ═══════════════════════════════════════════════════════════
-    // Step 7: Click on the current business date in the calendar (S M T W T F S)
-    // The calendar shows months with day-of-week cells (S M T W T F S).
-    // Click the cell that matches the business date's day.
-    // ═══════════════════════════════════════════════════════════
-    await test.step('Step 7: Click on current business date in calendar', async () => {
-      logger.info('Step 7: Clicking on the current business date in the calendar');
-      await availabilityManagementPage.clickBusinessDateInCalendar();
-    });
-
-    // ═══════════════════════════════════════════════════════════
-    // Step 8: Popup opens – click Yes
-    // "Do you want to select more days to update?" → Yes
-    // ═══════════════════════════════════════════════════════════
-    await test.step('Step 8: Click Yes on the confirmation popup', async () => {
-      logger.info('Step 8: Confirming the business date popup');
-      await availabilityManagementPage.confirmBusinessDatePopup();
-    });
-
-    // ═══════════════════════════════════════════════════════════
-    // Step 9: Click "Revise Availability"
-    // ═══════════════════════════════════════════════════════════
-    await test.step('Step 9: Click Revise Availability', async () => {
-      logger.info('Step 9: Opening Revise Availability modal');
-      await availabilityManagementPage.clickReviseAvailability();
-    });
-
-    // ═══════════════════════════════════════════════════════════
-    // Step 10: Select "Overbooking" type and enter value 10
-    // ═══════════════════════════════════════════════════════════
-    await test.step('Step 10: Select Overbooking and enter value 10', async () => {
-      logger.info(`Step 10: Selecting Overbooking type with value ${OVERBOOKING_VALUE}`);
-      await availabilityManagementPage.selectReviseTypeAndEnterValue('Overbooking', OVERBOOKING_VALUE);
-    });
-
-    // ═══════════════════════════════════════════════════════════
-    // Step 11: Save → success message appears → click OK
-    // ═══════════════════════════════════════════════════════════
-    await test.step('Step 11: Save revised availability and verify success', async () => {
-      logger.info('Step 11: Saving revised availability');
-      await availabilityManagementPage.saveReviseAvailability();
-      await availabilityManagementPage.verifyReviseSuccessAndClickOK();
-    });
-
-    // ═══════════════════════════════════════════════════════════
-    // Step 12: Click eye/watch button → click Availability
-    // Re-open the availability grid via Quick Access to verify the change
-    // ═══════════════════════════════════════════════════════════
-    await test.step('Step 12: Re-open Availability grid via Quick Access', async () => {
-      logger.info('Step 12: Re-opening Quick Access panel and Availability grid');
+    // ── Step 2: Capture availability BEFORE the booking attempt ──
+    await test.step('Capture availability before the booking attempt', async () => {
       await recreateAvailabilityPage.openQuickAccessPanel();
       await recreateAvailabilityPage.clickAvailabilityQuickLink();
+      beforeGrid = await recreateAvailabilityPage.captureAvailabilityGrid();
+      expect(beforeGrid.roomTypes.length).toBeGreaterThan(0);
+      logger.info(`Business Date: ${beforeGrid.businessDate}`);
     });
 
-    // ═══════════════════════════════════════════════════════════
-    // Step 13: Verify availability updated for the selected room
-    // The available count should have increased by the overbooking value (10)
-    // ═══════════════════════════════════════════════════════════
-    await test.step('Step 13: Verify availability updated after overbooking', async () => {
-      logger.info('Step 13: Capturing updated availability grid');
-
-      const updatedGridData = await recreateAvailabilityPage.captureAvailabilityGrid();
-
-      // Find the same room type in the updated grid
-      const updatedRoom = updatedGridData.roomTypes.find(r => r.roomType === selectedRoomType);
-      expect(updatedRoom).toBeDefined();
-
-      const updatedAvailableCount = updatedRoom!.totalAvailable;
-
-      logger.info(`═══════════════════════════════════════════════`);
-      logger.info(`Overbooking Verification Summary:`);
-      logger.info(`  Room Type:           ${selectedRoomType}`);
-      logger.info(`  Initial Available:   ${initialAvailableCount}`);
-      logger.info(`  Overbooking Value:   +${OVERBOOKING_VALUE}`);
-      logger.info(`  Expected Available:  ${initialAvailableCount + OVERBOOKING_VALUE}`);
-      logger.info(`  Actual Available:    ${updatedAvailableCount}`);
-      logger.info(`═══════════════════════════════════════════════`);
-
-      // The available count should increase by the overbooking value
-      expect(updatedAvailableCount).toBe(initialAvailableCount + OVERBOOKING_VALUE);
-
-      logger.info(`✅ Availability for "${selectedRoomType}" correctly updated: ${initialAvailableCount} → ${updatedAvailableCount} (+${OVERBOOKING_VALUE} overbooking)`);
+    // ── Step 3: Pick a room type with > 2 available rooms ──
+    await test.step('Select a room type with > 2 available rooms', async () => {
+      const candidates = beforeGrid.roomTypes.filter(r => r.totalAvailable > 2);
+      expect(candidates.length).toBeGreaterThan(0);
+      selectedRoomType = candidates[0].roomType;
+      logger.info(`Selected room type: "${selectedRoomType}" with ${candidates[0].totalAvailable} available rooms`);
     });
+
+    // ── Steps 4–5: Start the booking and cancel it on Guest Details ──
+    await test.step('Start a booking and cancel it before confirmation', async () => {
+      abandonResult = await recreateAvailabilityPage.runAbandonedBookingFlow(selectedRoomType, 'AbandonTest');
+      // The flow may switch room type if the requested one had no availability on the selection page
+      selectedRoomType = abandonResult.roomType;
+      logger.info(`Abandoned booking for "${selectedRoomType}" (${abandonResult.roomsSelected} room(s) selected)`);
+
+      // Leaving Guest Details must not hold the room on the Room Selection page either
+      expect(abandonResult.availableAfterAbandon).toBe(abandonResult.availableBefore);
+    });
+
+    // ── Step 6: Capture availability AFTER the cancelled booking ──
+    await test.step('Capture availability after cancelling the booking', async () => {
+      await recreateAvailabilityPage.openQuickAccessPanel();
+      await recreateAvailabilityPage.clickAvailabilityQuickLink();
+      afterGrid = await recreateAvailabilityPage.captureAvailabilityGrid();
+    });
+
+    // ── Step 7: Verify before == after for the selected room type ──
+    await test.step('Verify availability is unchanged for the selected room type', async () => {
+      const before = beforeGrid.roomTypes.find(r => r.roomType === selectedRoomType);
+      const after = afterGrid.roomTypes.find(r => r.roomType === selectedRoomType);
+      expect(before, `"${selectedRoomType}" should be in the BEFORE grid`).toBeDefined();
+      expect(after, `"${selectedRoomType}" should be in the AFTER grid`).toBeDefined();
+
+      logger.info(`═══════════════════════════════════════════`);
+      logger.info(`Room Type: ${selectedRoomType}`);
+      logger.info(`  Selection page before / after abandon: ${abandonResult.availableBefore} / ${abandonResult.availableAfterAbandon}`);
+      logger.info(`  Available (business date) before: ${before!.totalAvailable}`);
+      logger.info(`  Available (business date) after:  ${after!.totalAvailable}`);
+      logger.info(`  Total Available before / after:   ${beforeGrid.totalAvailable[0]} / ${afterGrid.totalAvailable[0]}`);
+      logger.info(`═══════════════════════════════════════════`);
+
+      expect(after!.totalAvailable).toBe(before!.totalAvailable);
+      expect(after!.availableRooms).toEqual(before!.availableRooms);
+      expect(afterGrid.totalAvailable[0]).toBe(beforeGrid.totalAvailable[0]);
+
+      logger.info(`✅ Availability for "${selectedRoomType}" unchanged after cancelling the booking before confirmation`);
+    });
+
+    await recreateAvailabilityPage.closeAvailabilityModal();
 
     // Take a final screenshot
-    await page.screenshot({ path: 'screenshots/SU_AVAIL_006.png', fullPage: true });
+    await page.screenshot({ path: 'screenshots/SU_AVAIL_007.png', fullPage: true });
   });
 });

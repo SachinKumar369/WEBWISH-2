@@ -23,7 +23,7 @@ test.describe.serial('FrontOffice Setup - Parameter Setup - Title Master', () =>
     expect(user).toBeDefined();
 
     logger.info('Logging in and selecting property for Title Master flow');
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     await titleMasterPage.runTitleMasterCreateDeleteFlow();
 

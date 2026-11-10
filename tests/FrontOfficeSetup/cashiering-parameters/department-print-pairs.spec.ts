@@ -23,7 +23,7 @@ test.describe.serial('FrontOffice Setup - Cashiering Parameters - Department Pri
     expect(user).toBeDefined();
 
     logger.info('Logging in and selecting property for Department print pairs flow');
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     const pairs = await departmentPrintSeqPage.runCollectAllCodeAndPrintSeqNoFlow();
 

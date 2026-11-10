@@ -23,7 +23,7 @@ test.describe.serial('FrontOffice Setup - Parameter Setup - Transport Parameter'
     expect(user).toBeDefined();
 
     logger.info('Logging in and selecting property for Transport Parameter flow');
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     //const code = `A${Date.now()}`;
     const code = `A${Date.now()}${Math.floor(Math.random() * 1000)}`;

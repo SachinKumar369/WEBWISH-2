@@ -26,7 +26,7 @@ test.describe.serial('FrontOffice Setup - Client Parameters - AR Account Type', 
 
     logger.info('Logging in and navigating to AR Account Type');
 
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     // ✅ Same clean call
     await arAccountTypePage.runARAccountTypeCreateDeleteFlow();

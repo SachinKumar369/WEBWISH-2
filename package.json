@@ -34,7 +34,8 @@
     "test:cashiering:chrome:serial": "playwright test tests/FrontOfficeSetup/cashiering-parameters --project=chromium --workers=1",
     "test:login:chrome:serial": "playwright test tests/Login --project=chromium --workers=1",
     "test:frontoffice:chrome:serial": "playwright test tests/FrontOfficeSetup --project=chromium --workers=1",
-    "test:db": "playwright test tests/database --project=chromium --workers=1"
+    "test:db": "playwright test tests/database --project=chromium --workers=1",
+    "test:avail": "playwright test tests/AVAIL/ --project=chromium --workers=1"
   },
   "keywords": [
     "playwright",

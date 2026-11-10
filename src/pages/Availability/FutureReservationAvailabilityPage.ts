@@ -48,6 +48,10 @@ export function buildFutureStay(businessDate: string, offsetDays: number, nights
   };
 }
 
+/** Room selection date header, e.g. "17 Oct, 2026". */
+const HEADER_DATE = /^\s*(\d{1,2})\s+([A-Za-z]{3})\w*,?\s+(\d{4})\s*$/;
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
 // ──────────────────────────────────────────────────────────────
 //  Page Object – Book a reservation for future dates
 // ──────────────────────────────────────────────────────────────
@@ -68,6 +72,9 @@ export function buildFutureStay(businessDate: string, offsetDays: number, nights
  *   arrival date. Only the stay nights are highlighted; the departure day is not part of the stay.
  * - Availability grid column i (0 = business date) is business date + i, and its header reads "<day> <weekday>".
  *   The grid and the room selection page show the same per-night numbers.
+ * - Room selection table (verified 2026-11-09): `thead` = "Room type", one "17 Oct, 2026" header per date, "Rooms".
+ *   In each room row the room type name is NOT a `<td>`, so `td` 0 is already the arrival night; the last
+ *   `td.cgc__actions-cell` holds the "+ 0 −" controls. Room rows alternate with `td.cgc__sep-cell` separator rows.
  */
 export class FutureReservationAvailabilityPage extends BasePage {
   private readonly elementActions: ElementActions;
@@ -84,6 +91,7 @@ export class FutureReservationAvailabilityPage extends BasePage {
   private readonly arrivalBadge: Locator;
   private readonly departureBadge: Locator;
   private readonly roomSelectionRows: Locator;
+  private readonly roomSelectionDateHeaders: Locator;
 
   /* ── Availability grid (Quick Access modal) ── */
   private readonly availabilityHeaderCells: Locator;
@@ -102,6 +110,7 @@ export class FutureReservationAvailabilityPage extends BasePage {
     this.arrivalBadge = this.page.getByText(/^\s*Arrival\s*:\s*\d{2}\/\d{2}\/\d{4}\s*$/).first();
     this.departureBadge = this.page.getByText(/^\s*Departure\s*:\s*\d{2}\/\d{2}\/\d{4}\s*$/).first();
     this.roomSelectionRows = this.page.locator('table tbody tr');
+    this.roomSelectionDateHeaders = this.page.locator('table thead th');
 
     // Availability grid
     this.availabilityHeaderCells = this.page.locator('ngb-modal-window.show app-data-grid .dg-header-cell');
@@ -152,13 +161,28 @@ export class FutureReservationAvailabilityPage extends BasePage {
   //  Room selection
   // ──────────────────────────────────────────────────────────────
 
-  /** The "N Rooms" figure for each of the first `nights` date columns of `roomType`'s row. */
-  async getStayNightAvailability(roomType: string, nights: number): Promise<number[]> {
+  /**
+   * The "N Rooms" figure of `roomType`'s row for each night of `stay`, read from the date column whose
+   * header ("17 Oct, 2026") is the arrival date onwards.
+   */
+  async getStayNightAvailability(roomType: string, stay: FutureStay): Promise<number[]> {
     const name = roomType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const row = this.roomSelectionRows.filter({ has: this.page.locator('h5, h6, h4', { hasText: new RegExp(`^\\s*${name}\\s*$`) }) }).first();
-    const cells = await row.locator('td').allTextContents();
-    // td 0 = room type, then one td per date, last td = "+ 0 −" controls
-    return cells.slice(1, 1 + nights).map(text => parseInt(text.match(/(\d+)\s*Rooms/i)?.[1] ?? '0', 10));
+
+    // Only the per-date cells contain "N Rooms" (the room type cell and the "+ 0 −" controls don't)
+    const dateCells = (await row.locator('td').allTextContents()).filter(text => /\d+\s*Rooms/i.test(text));
+    const dateHeaders = (await this.roomSelectionDateHeaders.allTextContents()).filter(text => HEADER_DATE.test(text));
+    const [day, month, year] = stay.arrivalDate.split('/').map(Number);
+    const arrivalColumn = dateHeaders.findIndex(text => {
+      const [, d, mon, y] = text.match(HEADER_DATE)!;
+      return Number(d) === day && MONTHS.indexOf(mon.toLowerCase()) + 1 === month && Number(y) === year;
+    });
+    if (arrivalColumn === -1) {
+      throw new Error(`Arrival ${stay.arrivalDate} not found in the room selection headers: ${dateHeaders.join(' | ')}`);
+    }
+    return dateCells
+      .slice(arrivalColumn, arrivalColumn + stay.nights)
+      .map(text => parseInt(text.match(/(\d+)\s*Rooms/i)![1], 10));
   }
 
   // ──────────────────────────────────────────────────────────────
@@ -204,6 +228,7 @@ export class FutureReservationAvailabilityPage extends BasePage {
     await this.availability.clickNextToGuestDetails();
     await this.availability.fillLastName(lastName);
     await this.availability.closeAvailabilityModal();
+    await this.availability.fillEmptyRequiredGuestDropdowns();
     await this.availability.clickConfirmAndContinue();
     await this.availability.handleConfirmationLetterNo();
     return this.reservations.readConfirmationNumber();
@@ -217,7 +242,7 @@ export class FutureReservationAvailabilityPage extends BasePage {
     logger.info(`Booking ${numberOfRooms} × "${roomType}" for ${stay.arrivalDate} → ${stay.departureDate}, guest "${lastName}"`);
     await this.openRoomSelectionForStay(stay);
 
-    const selectionPageAvailability = await this.getStayNightAvailability(roomType, stay.nights);
+    const selectionPageAvailability = await this.getStayNightAvailability(roomType, stay);
     logger.info(`Room selection "${roomType}" per night: ${selectionPageAvailability.join(', ')}`);
     if (selectionPageAvailability.length !== stay.nights || Math.min(...selectionPageAvailability) < numberOfRooms) {
       throw new Error(`"${roomType}" can't take ${numberOfRooms} room(s) on every night: ${selectionPageAvailability.join(', ')}`);

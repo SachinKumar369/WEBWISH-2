@@ -51,13 +51,14 @@ export class SelectProperty extends BasePage {
           const icon = propertyIcons[i];
 
           // Get the parent button element (usually the icon is inside a button)
-          const button = await icon.locator('ancestor::button | ancestor::div[contains(@class, "btn")] | ancestor::a');
+          // [last()] = nearest ancestor (union is in document order), so textContent() stays strict-mode safe
+          const button = icon.locator('xpath=(ancestor::button | ancestor::div[contains(@class, "btn")] | ancestor::a)[last()]');
 
           // Get text content from the button or its children
           let text = await button.textContent();
           if (!text) {
             // Fallback: try to get text from sibling elements
-            const parent = await icon.locator('parent::*');
+            const parent = icon.locator('xpath=..');
             text = await parent.textContent();
           }
 
@@ -163,6 +164,80 @@ export class SelectProperty extends BasePage {
       logger.error(`Failed to select property by code: ${error}`);
       throw error;
     }
+  }
+
+  /**
+   * Selects a property after login, but only when the app asks for one.
+   *
+   * - User has access to a single property: the app skips the "Select a property" page and opens
+   *   that property directly. Nothing is clicked; the property code is read from the footer.
+   * - Selection page shows a single property: that one is selected, whatever was requested.
+   * - Several properties: selects by index or code (defaults to index 0).
+   *
+   * @param propertyIdentifier - index (0, 1, 2) or code ('WDUBI', 'WEBIN', 'WEBBE')
+   * @returns the selected property code, when it can be determined
+   */
+  async selectPropertyIfRequired(propertyIdentifier?: number | string, timeout: number = 15000): Promise<string | undefined> {
+    // The "Select a property" heading can flash briefly even when the app then auto-selects the
+    // only property, so wait for real property icons or the app home footer instead of the heading.
+    const propertyIcons = this.page.locator(this.PROPERTY_ICON_LOCATOR);
+    const appHome = this.page.getByText(/Property Id:/i).first();
+    const autoSelected = async (): Promise<string | undefined> => {
+      const code = await this.getCurrentPropertyCode();
+      logger.info(`📍 Single property, auto-selected by the app${code ? `: ${code}` : ''} (no selection needed)`);
+      return code;
+    };
+
+    try {
+      await propertyIcons.first().or(appHome).first().waitFor({ state: 'visible', timeout });
+    } catch {
+      logger.warn('Neither property icons nor the app home appeared, may already be logged in');
+      return this.getCurrentPropertyCode();
+    }
+
+    if (await appHome.isVisible()) {
+      return autoSelected();
+    }
+
+    // A single icon may be on its way to an auto-redirect; give the app a moment before clicking.
+    if ((await propertyIcons.count()) === 1) {
+      const redirected = await appHome.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
+      if (redirected) {
+        return autoSelected();
+      }
+    }
+
+    await this.listAllProperties();
+    const properties = await this.getAllPropertiesFromPage();
+    let selectedCode: string | undefined;
+
+    if (properties.length === 1) {
+      logger.info(`📍 Only one property available (${properties[0].code}), selecting it`);
+      await this.selectPropertyAtIndex(0);
+      selectedCode = properties[0].code;
+    } else if (propertyIdentifier === undefined) {
+      logger.info('📍 No property specified, selecting first property (index 0)');
+      await this.selectPropertyAtIndex(0);
+      selectedCode = properties[0]?.code;
+    } else if (typeof propertyIdentifier === 'number') {
+      await this.selectPropertyAtIndex(propertyIdentifier);
+      selectedCode = properties[propertyIdentifier]?.code;
+    } else {
+      await this.selectPropertyByCode(propertyIdentifier);
+      selectedCode =
+        properties.find(p => p.code.toUpperCase() === propertyIdentifier.toUpperCase())?.code ??
+        propertyIdentifier.toUpperCase();
+    }
+
+    return selectedCode ?? this.getCurrentPropertyCode();
+  }
+
+  /**
+   * Reads the current property code from the footer ("Property Id: XXXX").
+   */
+  async getCurrentPropertyCode(): Promise<string | undefined> {
+    const footerText = await this.page.getByRole('contentinfo').textContent().catch(() => null);
+    return footerText?.match(/Property Id:\s*([A-Za-z0-9_-]+)/i)?.[1];
   }
 
   /**

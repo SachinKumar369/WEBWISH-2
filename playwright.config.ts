@@ -9,7 +9,8 @@ dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 // Framework defaults for local debugging UX.
 process.env.KEEP_BROWSER_OPEN = process.env.KEEP_BROWSER_OPEN ?? 'true';
-process.env.HEADED = process.env.HEADED ?? 'true';
+// Always run headed: ignores any HEADED / HEADLESS value from the shell, .env files or CI.
+process.env.HEADED = 'true';
 process.env.MAXIMIZE_BROWSER = process.env.MAXIMIZE_BROWSER ?? 'true';
 
 const runHeaded = process.env.HEADED === 'true';
@@ -25,8 +26,8 @@ const chromiumUse = maximizeBrowser
   ? {
       browserName: 'chromium' as const,
       headless: !runHeaded,
-      //viewport: maximizedViewport,
-      viewport: null,
+      viewport: maximizedViewport,
+      //viewport: null,
       launchOptions: { args: launchArgs }
     }
   : {
@@ -76,8 +77,10 @@ export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
 
-    globalSetup: require.resolve('./global-setup'),  // ✅ ADD THIS
-
+   //globalSetup disabled: specs log in themselves, so no pre-run login is needed.
+   //globalSetup: require.resolve('./global-setup'),
+    
+  //uncomment these lines if you want the golobal setup to be run
 
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -93,6 +96,8 @@ export default defineConfig({
   ],
   use: {
     baseURL: process.env.BASE_URL || 'https://qc2webwish.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D',
+    // QC2's SSL certificate is expired (ERR_CERT_DATE_INVALID); allow navigation anyway
+    ignoreHTTPSErrors: true,
 
     //baseURL: process.env.BASE_URL || 'https://qc2webwish.prologicfirst.in/',
 

@@ -45,7 +45,7 @@ test.describe('Night Audit Tests', () => {
     expect(user).toBeDefined();
 
     // ── Pick property from Excel by index ──
-    const property = getPropertyByIndexFromExcel(1);
+    const property = getPropertyByIndexFromExcel(3);
     expect(property).toBeDefined();
     logger.info(`Property from Excel: ${property!.code} (index ${property!.index})`);
 
@@ -93,8 +93,8 @@ test.describe('Night Audit Tests', () => {
   test('TC_NA_002: Complete Night Audit with Change Audit Date - Full cycle end-to-end', async () => {
     logger.info('Test: TC_NA_002 - Complete Night Audit with Change Audit Date');
 
-    // ── Open Night Audit from the dashboard ──
-    await nightAuditPage.openNightAuditFromDashboard();
+    // ── Open Night Audit from the left sidebar ──
+    await nightAuditPage.openNightAuditFromSidebar();
 
     // ── Record the initial audit date and business date ──
     const initialAuditDate = await nightAuditPage.getAuditDate();

@@ -35,7 +35,7 @@ test.describe.serial('Room Parameter - All Screens', () => {
 
       logger.info(`Executing Room Parameter for: ${screen}`);
 
-      await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+      await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
       await roomPage.runFlow();
 

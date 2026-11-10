@@ -23,7 +23,7 @@ test.describe.serial('FrontOffice Setup - Room Parameter - Room', () => {
     expect(user).toBeDefined();
 
     logger.info('Logging in and selecting property for Room Parameter Room flow');
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     await roomPage.runRoomCreateAndCleanupFlow();
 

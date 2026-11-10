@@ -23,7 +23,7 @@ test.describe.serial('FrontOffice Setup - Cashiering Parameters - Debtor Account
     expect(user).toBeDefined();
 
     logger.info('Logging in and selecting property for Debtor Accounts create/delete flow');
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     await debtorAccountsPage.createDebtorAccountsAndDeleteFlow();
 

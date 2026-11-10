@@ -27,6 +27,21 @@ function formatDate(date: Date): string {
 }
 
 /**
+ * P-OOO window: Date From must be AFTER the business date (error 774), so OOO runs
+ * business date + 1 … business date + 6. It removes the room for nights From … To−1, so the
+ * availability check uses column 1 (business date + 1) of the Quick Access availability grid,
+ * whose column 0 is the business date.
+ */
+const OOO_CHECK_COL = 1;
+function oooWindow(businessDate: Date): { from: string; to: string } {
+  const from = new Date(businessDate);
+  from.setDate(from.getDate() + 1);
+  const to = new Date(businessDate);
+  to.setDate(to.getDate() + 6);
+  return { from: formatDate(from), to: formatDate(to) };
+}
+
+/**
  * Test: Housekeeping Permanent Out of Order flow.
  * Navigates to Housekeeping Operations, fetches availability,
  * filters by room type, sets a vacant room as Permanent Out of Order,
@@ -103,8 +118,8 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
       // Build list of eligible room types (availability > 0), skipping zero-availability ones
       const eligibleRoomTypes: { name: string; avail: number }[] = [];
       availabilityBefore.forEach((counts, roomType) => {
-        if (roomType && counts[0] > 0) {
-          eligibleRoomTypes.push({ name: roomType, avail: counts[0] });
+        if (roomType && counts[OOO_CHECK_COL] > 0) {
+          eligibleRoomTypes.push({ name: roomType, avail: counts[OOO_CHECK_COL] });
         }
       });
 
@@ -170,21 +185,12 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
 
     // ── Step 6: Set room as Permanent Out of Order ──
     let oooResult: any;
-    let dateToDay: number;
 
     await test.step(`Set room ${vacantRoom} as Permanent Out of Order`, async () => {
-      // Dynamically calculate Date To: business date + 5 days
-      const dateToDate = new Date(businessDateObj!);
-      dateToDate.setDate(dateToDate.getDate() + 5);
-      dateToDay = dateToDate.getDate();
-      const dateToFormatted = formatDate(dateToDate);
-      logger.info(`Date To: ${dateToFormatted} (business date + 5 days), day = ${dateToDay}`);
+      const { from, to } = oooWindow(businessDateObj!);
+      logger.info(`P-OOO window: ${from} → ${to}`);
 
-      oooResult = await hkOps.setRoomPermanentOutOfOrder(
-        vacantRoom,
-        dateToDay,
-        remarks
-      );
+      oooResult = await hkOps.setRoomPermanentOutOfOrder(vacantRoom, from, to, remarks);
 
       expect(oooResult.success).toBeTruthy();
       logger.info(`Room ${vacantRoom} successfully set as Permanent Out of Order`);
@@ -199,7 +205,7 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
     // ── Step 7: Verify availability decreased by 1 ──
     await test.step(`Verify ${roomTypeToTest} availability decreased by 1`, async () => {
       const availabilityAfter = await hkOps.fetchAvailability();
-      const roomTypeAvailAfter = availabilityAfter.get(roomTypeToTest)?.[0] ?? 0;
+      const roomTypeAvailAfter = availabilityAfter.get(roomTypeToTest)?.[OOO_CHECK_COL] ?? 0;
 
       logger.info(`${roomTypeToTest} availability AFTER OOO: ${roomTypeAvailAfter}`);
       logger.info(`Expected: ${roomTypeAvailBefore - 1}`);
@@ -272,8 +278,8 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
       // Build sorted list of room types with enough availability
       const eligibleRoomTypes: { name: string; avail: number }[] = [];
       availabilityBefore.forEach((counts, roomType) => {
-        if (roomType && counts[0] >= roomsToSetOoo) {
-          eligibleRoomTypes.push({ name: roomType, avail: counts[0] });
+        if (roomType && counts[OOO_CHECK_COL] >= roomsToSetOoo) {
+          eligibleRoomTypes.push({ name: roomType, avail: counts[OOO_CHECK_COL] });
         }
       });
 
@@ -327,49 +333,20 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
     });
 
     // ── Step 7: Process each room one at a time ──
-    let dateToDay: number;
     const remarksMulti = `HK_MULTI_OOO_${timestamp}`;
     let roomsProcessed = 0;
 
     await test.step(`Set ${roomsToSetOoo} rooms as Permanent Out of Order`, async () => {
-      // Dynamically calculate Date To: business date + 5 days
-      const dateToDate = new Date(businessDateObj!);
-      dateToDate.setDate(dateToDate.getDate() + 5);
-      dateToDay = dateToDate.getDate();
-      const dateToFormatted = formatDate(dateToDate);
-      logger.info(`Date To: ${dateToFormatted} (business date + 5 days), day = ${dateToDay}`);
+      const { from, to } = oooWindow(businessDateObj!);
+      logger.info(`P-OOO window: ${from} → ${to}`);
 
       for (let i = 0; i < roomsToSetOoo; i++) {
         const roomNumber = vacantRoomNumbers[i];
         logger.info(`\n--- Processing room ${i + 1}/${roomsToSetOoo}: ${roomNumber} ---`);
 
-        // Click room card
-        await hkOps.clickRoom(roomNumber);
-
-        // Click Set Permanent Out of Order
-        await hkOps.clickSetPermanentOoo();
-
-        // Set Date To and Remarks in the header
-        await hkOps.setHeaderDateTo(dateToDay);
-        await hkOps.setHeaderRemarks(remarksMulti);
-
-        // Click Apply to populate table
-        await hkOps.clickOooApply();
-        await page.waitForTimeout(1000);
-
-        // Check the room checkbox (row 0)
-        await hkOps.checkOooRoomRow(0);
-
-        // Save Selected Rooms
-        await hkOps.clickSaveSelectedRooms();
-
-        // Handle SweetAlert (may have confirmation dialog)
-        const result = await hkOps.handleSweetAlert();
-        logger.info(`Room ${roomNumber} OOO result: success=${result.success}`);
-
-        // Close the OOO dialog
-        await hkOps.closeOooDialog();
-        await page.waitForTimeout(500);
+        const result = await hkOps.setRoomPermanentOutOfOrder(roomNumber, from, to, remarksMulti);
+        logger.info(`Room ${roomNumber} OOO result: success=${result.success}, message=${result.message}`);
+        expect(result.success, `P-OOO save for room ${roomNumber}: ${result.message}`).toBeTruthy();
 
         roomsProcessed++;
         logger.info(`Room ${roomNumber} processed successfully (${roomsProcessed}/${roomsToSetOoo})`);
@@ -387,7 +364,7 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
     // ── Step 8: Verify availability decreased by roomsToSetOoo ──
     await test.step(`Verify ${roomTypeToTest} availability decreased by ${roomsToSetOoo}`, async () => {
       const availabilityAfter = await hkOps.fetchAvailability();
-      const roomTypeAvailAfter = availabilityAfter.get(roomTypeToTest)?.[0] ?? 0;
+      const roomTypeAvailAfter = availabilityAfter.get(roomTypeToTest)?.[OOO_CHECK_COL] ?? 0;
 
       logger.info(`${roomTypeToTest} availability AFTER multi-room OOO: ${roomTypeAvailAfter}`);
       logger.info(`Expected: ${roomTypeAvailBefore - roomsToSetOoo}`);
@@ -449,71 +426,38 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
     let roomTypeToTest = '';
     let roomTypeAvailBefore = 0;
 
-    await test.step('Find a room type with P-OOO rooms to release', async () => {
+    await test.step('Fetch baseline availability', async () => {
       availabilityBefore = await hkOps.fetchAvailability();
       expect(availabilityBefore.size).toBeGreaterThan(0);
-
-      // Find a room type with availability > 0 (meaning there are P-OOO rooms we can release)
-      for (const [roomType, counts] of availabilityBefore) {
-        if (roomType && counts[0] > 0) {
-          roomTypeToTest = roomType;
-          roomTypeAvailBefore = counts[0];
-          break;
-        }
-      }
-
-      expect(roomTypeToTest).toBeTruthy();
-      expect(roomTypeAvailBefore).toBeGreaterThan(0);
-      logger.info(`Selected room type: ${roomTypeToTest} with current availability: ${roomTypeAvailBefore}`);
 
       // Close the availability dialog
       await hkOps.closeAvailabilityDialog();
     });
-
-    logger.info(`${roomTypeToTest} availability BEFORE release: ${roomTypeAvailBefore}`);
 
     await page.screenshot({
       path: 'screenshots/hk-release-ooo-availability-before.png',
       fullPage: true,
     });
 
-    // ── Step 5: Filter by room type and P-OOO selling status to find an OOO room ──
+    // ── Step 5: Filter each room type by P-OOO selling status until an OOO room is found ──
+    // The list's selling status is TODAY's, so these rooms are P-OOO on the business date
+    // and releasing one raises column 0 (business date) of the availability grid.
     let oooRoom = '';
 
-    await test.step(`Filter by ${roomTypeToTest} and P-OOO to find an OOO room`, async () => {
-      await hkOps.filterByRoomTypeAndSellingStatus(roomTypeToTest, 'Out of Order');
-      logger.info(`Filter applied: ${roomTypeToTest} + Out of Order`);
-
-      // Get visible room count
-      const visibleCount = await hkOps.getVisibleRoomCount();
-      logger.info(`Visible P-OOO ${roomTypeToTest} rooms: ${visibleCount}`);
-
-      if (visibleCount === 0) {
-        // No P-OOO rooms found with this filter - try alternative approach
-        // Reset filter and look for rooms with PO status in the grid
-        await hkOps.closeFilterDialog();
-        await page.waitForTimeout(500);
-
-        // Try filtering just by room type
-        await hkOps.filterByRoomType(roomTypeToTest);
-        logger.info(`Filter applied: ${roomTypeToTest} only`);
-
-        // Find a room with PO selling status from visible cards
-        oooRoom = await hkOps.getRoomWithSellingStatus('PO', 1);
-        expect(oooRoom).toBeTruthy();
-        logger.info(`Found OOO room via type filter: ${oooRoom}`);
-      } else {
-        // Get the first P-OOO room
-        const rooms = await hkOps.getRoomNumbersWithoutBooking(1);
-        if (rooms.length > 0) {
-          oooRoom = rooms[0];
-        } else {
-          // P-OOO rooms don't have bookings, so just get any room
-          oooRoom = await hkOps.getRoomWithSellingStatus('PO', 1);
+    await test.step('Find a room that is Permanent Out of Order today', async () => {
+      for (const [roomType, counts] of availabilityBefore!) {
+        await hkOps.filterByRoomTypeAndSellingStatus(roomType, 'Permanent Out Of Order');
+        oooRoom = await hkOps.getRoomWithSellingStatus('PO', 50);
+        logger.info(`${roomType}: P-OOO room ${oooRoom || 'none'}`);
+        if (oooRoom) {
+          roomTypeToTest = roomType;
+          roomTypeAvailBefore = counts[0];
+          break;
         }
-        expect(oooRoom).toBeTruthy();
-        logger.info(`Found OOO room: ${oooRoom}`);
       }
+
+      expect(oooRoom, 'no room type has a room that is P-OOO today').toBeTruthy();
+      logger.info(`Selected room ${oooRoom} (${roomTypeToTest}), availability BEFORE release: ${roomTypeAvailBefore}`);
     });
 
     await page.screenshot({
@@ -607,17 +551,6 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
       const availabilityBefore = await hkOps.fetchAvailability();
       expect(availabilityBefore.size).toBeGreaterThan(0);
 
-      // Pick the first room type
-      for (const [roomType, counts] of availabilityBefore) {
-        if (roomType) {
-          roomTypeToTest = roomType;
-          break;
-        }
-      }
-
-      expect(roomTypeToTest).toBeTruthy();
-      logger.info(`Selected room type: ${roomTypeToTest}`);
-
       // Close the availability dialog
       await hkOps.closeAvailabilityDialog();
 
@@ -626,32 +559,29 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
         fullPage: true,
       });
 
-      // Filter by room type + Occupied selling status
-      await hkOps.filterByRoomTypeAndSellingStatus(roomTypeToTest, 'Occupied');
-      logger.info(`Filter applied: ${roomTypeToTest} + Occupied`);
+      // The OOO starts tomorrow, so the guest must still be in the room on the night after that:
+      // departure ("21 Sep - 22 Nov 2026" → 22 Nov 2026) later than business date + 2
+      const minDeparture = new Date(businessDateObj!);
+      minDeparture.setDate(minDeparture.getDate() + 2);
 
-      // Get visible room count
-      const visibleCount = await hkOps.getVisibleRoomCount();
-      logger.info(`Visible occupied ${roomTypeToTest} rooms: ${visibleCount}`);
-
-      if (visibleCount > 0) {
-        // Get the first occupied room
-        occupiedRoom = await hkOps.getRoomWithSellingStatus('OC', 10);
-        if (!occupiedRoom) {
-          // Fallback: get any visible room
-          const rooms = await hkOps.getRoomNumbersWithoutBooking(1);
-          if (rooms.length > 0) occupiedRoom = rooms[0];
+      for (const roomType of availabilityBefore.keys()) {
+        await hkOps.filterByRoomTypeAndSellingStatus(roomType, 'Occupied');
+        const rows = await hkOps.getRoomRows();
+        const match = rows.find(r => {
+          if (r.selling !== 'OC' || !r.stayDates) return false;
+          const departure = new Date(r.stayDates.split('-').pop()!.trim());
+          return !isNaN(departure.getTime()) && departure > minDeparture;
+        });
+        logger.info(`${roomType}: ${rows.length} occupied row(s), long-stay match: ${match ? `${match.room} (${match.stayDates})` : 'none'}`);
+        if (match) {
+          roomTypeToTest = roomType;
+          occupiedRoom = match.room;
+          break;
         }
-      } else {
-        // No occupied rooms found with filter, try without filter
-        await hkOps.closeFilterDialog();
-        await page.waitForTimeout(500);
-
-        occupiedRoom = await hkOps.getRoomWithSellingStatus('OC', 50);
       }
 
-      expect(occupiedRoom).toBeTruthy();
-      logger.info(`Found occupied room: ${occupiedRoom}`);
+      expect(occupiedRoom, 'no occupied room whose stay covers the OOO window').toBeTruthy();
+      logger.info(`Found occupied room: ${occupiedRoom} (${roomTypeToTest})`);
     });
 
     await page.screenshot({
@@ -661,24 +591,15 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
 
     // ── Step 5: Attempt to set the occupied room as Permanent Out of Order ──
     let oooResult: any;
-    let dateToDay: number;
 
     await test.step(`Attempt to set occupied room ${occupiedRoom} as Permanent Out of Order`, async () => {
       const timestamp = Date.now();
       const occupiedRemarks = `HK_OCCUPIED_OOO_${timestamp}`;
 
-      // Dynamically calculate Date To: business date + 5 days
-      const dateToDate = new Date(businessDateObj!);
-      dateToDate.setDate(dateToDate.getDate() + 5);
-      dateToDay = dateToDate.getDate();
-      const dateToFormatted = formatDate(dateToDate);
-      logger.info(`Date To: ${dateToFormatted} (business date + 5 days), day = ${dateToDay}`);
+      const { from, to } = oooWindow(businessDateObj!);
+      logger.info(`P-OOO window: ${from} → ${to}`);
 
-      oooResult = await hkOps.setRoomPermanentOutOfOrder(
-        occupiedRoom,
-        dateToDay,
-        occupiedRemarks
-      );
+      oooResult = await hkOps.setRoomPermanentOutOfOrder(occupiedRoom, from, to, occupiedRemarks);
 
       logger.info(`OOO Result for occupied room: ${JSON.stringify(oooResult)}`);
     });

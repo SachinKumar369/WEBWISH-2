@@ -236,38 +236,15 @@ export class LoginPage extends BasePage {
    * Handle property selection page
    * @param propertyIdentifier - Can be index (0, 1, 2) or code ('WDUBI', 'WEBIN', 'WEBBE')
    * If not provided, will select first property (index 0)
+   *
+   * If the user has only one property, the app auto-selects it and skips the selection page,
+   * so nothing is clicked (see SelectProperty.selectPropertyIfRequired).
    */
   async handlePropertySelection(propertyIdentifier?: number | string): Promise<void> {
     try {
       logger.info('🏢 Handling property selection...');
-
-      const selectProperty = new SelectProperty(this.page, this.context);
-
-      // Wait for property selection page
-      try {
-        await selectProperty.waitForPropertySelectionPageToLoad(10000);
-      } catch (error) {
-        logger.warn('Property selection page did not appear, may already be logged in');
-        return;
-      }
-
-      // List all available properties
-      await selectProperty.listAllProperties();
-
-      // Select property
-      if (propertyIdentifier === undefined) {
-        // Default: select first property (index 0)
-        logger.info('📍 No property specified, selecting first property (index 0)');
-        await selectProperty.selectPropertyAtIndex(0);
-      } else if (typeof propertyIdentifier === 'number') {
-        // Select by index
-        await selectProperty.selectPropertyAtIndex(propertyIdentifier);
-      } else {
-        // Select by code
-        await selectProperty.selectPropertyByCode(propertyIdentifier);
-      }
-
-      logger.info('✅ Property selected successfully');
+      const selectedPropertyCode = await new SelectProperty(this.page, this.context).selectPropertyIfRequired(propertyIdentifier);
+      logger.info(`✅ Property ready${selectedPropertyCode ? `: ${selectedPropertyCode}` : ''}`);
     } catch (error) {
       logger.error(`Failed to handle property selection: ${error}`);
       throw error;

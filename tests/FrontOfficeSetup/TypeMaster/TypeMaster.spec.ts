@@ -27,7 +27,7 @@ test.describe.serial('Type Master - All Screens', () => {
 
       logger.info(`Executing Type Master for: ${screen}`);
 
-      await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+      await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
       await typePage.runFlow();
 

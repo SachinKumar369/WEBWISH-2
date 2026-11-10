@@ -1,0 +1,2 @@
+[62412179ms] [ERROR] Failed to load resource: net::ERR_NETWORK_CHANGED @ https://qc2.prologicfirst.in/Webwish_API/api/Notifications/Load_Notifications:0
+[63097917ms] [ERROR] Blocked confirm('Are you sure ?') during beforeunload. @ https://qc2.prologicfirst.in/Webwish_APP/pms/SystemSetup/SSNC04_CPCHRGCODE:0

@@ -568,7 +568,8 @@ export class RecreateAvailabilityPage extends BasePage {
       // Check if processing message appeared
       const processingVisible = await this.isProcessingMessageVisible();
       if (processingVisible) {
-        logger.warn('⚠️ Detected "Please wait! We are processing your request" message');
+        // Normal while room rates load; callers wait for the table via isRoomListLoaded()
+        logger.info('Room rates loading ("Please wait! We are processing your request")');
         return false;
       }
 
@@ -638,14 +639,11 @@ export class RecreateAvailabilityPage extends BasePage {
         const heading = row.querySelector('h5, h6, h4');
         const roomName = heading?.textContent?.trim() || '';
         if (roomName === targetRoomType) {
-          const cells = Array.from(row.querySelectorAll('td'));
-          // First date cell (index 1) shows "Rack Rate N Rooms ₹..."
-          if (cells.length >= 2) {
-            const dateCellText = cells[1]?.textContent || '';
-            const match = dateCellText.match(/(\d+)\s*Rooms/i);
-            if (match) return parseInt(match[1], 10);
-          }
-          return 0;
+          // First date cell shows "Rate code N Rooms AED ...". The room type name is not a <td>
+          // (verified 2026-11-09), so take the first cell with a "Rooms" figure rather than a fixed index
+          const firstDateCell = Array.from(row.querySelectorAll('td')).find(td => /\d+\s*Rooms/i.test(td.textContent || ''));
+          const match = (firstDateCell?.textContent || '').match(/(\d+)\s*Rooms/i);
+          return match ? parseInt(match[1], 10) : 0;
         }
       }
       return -1;
@@ -663,13 +661,10 @@ export class RecreateAvailabilityPage extends BasePage {
         const heading = row.querySelector('h5, h6, h4');
         const roomName = heading?.textContent?.trim() || '';
         if (!roomName) continue;
-        const cells = Array.from(row.querySelectorAll('td'));
-        let available = 0;
-        if (cells.length >= 2) {
-          const dateCellText = cells[1]?.textContent || '';
-          const match = dateCellText.match(/(\d+)\s*Rooms/i);
-          if (match) available = parseInt(match[1], 10);
-        }
+        // First date cell = first cell with a "Rooms" figure (see getRoomAvailabilityOnSelectionPage)
+        const firstDateCell = Array.from(row.querySelectorAll('td')).find(td => /\d+\s*Rooms/i.test(td.textContent || ''));
+        const match = (firstDateCell?.textContent || '').match(/(\d+)\s*Rooms/i);
+        const available = match ? parseInt(match[1], 10) : 0;
         result.push({ roomType: roomName, available });
       }
       return result;
@@ -741,6 +736,31 @@ export class RecreateAvailabilityPage extends BasePage {
       await this.page.waitForTimeout(2000);
     }
     logger.warn(`Loader overlay still visible after ${timeoutMs}ms, proceeding anyway`);
+  }
+
+  /**
+   * Guest details: pick the first option in Market Segment and Business Source when they are empty.
+   * Both are required and are usually pre-filled, but sometimes come up as "Select option..." and
+   * Confirm & Continue then fails with "Please Enter Market Segment" (seen 2026-11-09).
+   * Call after closeAvailabilityModal(): the availability floating panel covers these fields.
+   *
+   * Fields (verified 2026-11-09): `div#MKTS` / `div#BSRC` holding an `app-smart-dropdown` whose
+   * `.sdd-control[role="combobox"]` shows `.sdd-placeholder` "Select option..." while empty. Options render in
+   * the CDK overlay as `[role="option"].sdd-option` (e.g. "AIRLINE GROUPS", "CONFERENCES").
+   */
+  async fillEmptyRequiredGuestDropdowns(): Promise<void> {
+    for (const [fieldId, label] of [['MKTS', 'Market Segment'], ['BSRC', 'Business Source']]) {
+      const dropdown = this.page.locator(`#${fieldId} app-smart-dropdown:visible`).first();
+      await dropdown.waitFor({ state: 'visible', timeout: 15000 });
+      if ((await dropdown.locator('.sdd-placeholder').count()) === 0) continue;
+
+      await this.elementActions.click(dropdown.locator('.sdd-control'), `${label} dropdown`);
+      const option = this.page.locator('.cdk-overlay-container [role="option"].sdd-option').first();
+      await option.waitFor({ state: 'visible', timeout: 10000 });
+      logger.info(`${label} was empty. Selecting "${((await option.textContent()) ?? '').trim()}"`);
+      await this.elementActions.click(option, `${label} option`);
+      await dropdown.locator('.sdd-placeholder').waitFor({ state: 'detached', timeout: 10000 });
+    }
   }
 
   /**
@@ -896,12 +916,30 @@ export class RecreateAvailabilityPage extends BasePage {
   }
 
   /**
-   * Check if the room list table has loaded with at least one room row.
+   * Wait for the room list table to load (a row with a room type heading).
+   *
+   * "Please wait! We are processing your request" is the NORMAL loading
+   * message shown while GetRoomRateAvailability runs after Next, so this waits
+   * for the table instead of checking once. An instant check reports "not loaded"
+   * while the request is still in flight, which triggered a needless
+   * 30 s wait + reload in the callers' retry loops.
+   *
+   * @param timeoutMs  Maximum time to wait for the room rows
+   * @returns true if room rows appeared within the timeout
    */
-  async isRoomListLoaded(): Promise<boolean> {
-    const roomRows = this.page.locator('table tbody tr');
-    const count = await roomRows.count();
-    return count > 0;
+  async isRoomListLoaded(timeoutMs: number = 60000): Promise<boolean> {
+    const loaded = await this.page.locator('table tbody tr')
+      .filter({ has: this.page.locator('h4, h5, h6') })
+      .first()
+      .waitFor({ state: 'visible', timeout: timeoutMs })
+      .then(() => true)
+      .catch(() => false);
+
+    if (loaded) {
+      // Let the processing message clear so callers' follow-up check sees the settled state
+      await this.processingMessage.waitFor({ state: 'hidden', timeout: 15000 }).catch(() => undefined);
+    }
+    return loaded;
   }
 
   // ──────────────────────────────────────────────────────────────
@@ -1281,8 +1319,33 @@ export class RecreateAvailabilityPage extends BasePage {
    * @returns the actual room type booked and its available count before booking
    */
   async runBookingFlow(roomType: string, guestLastName: string, numberOfRooms: number = 1): Promise<{ roomType: string; availableBefore: number }> {
-    const MAX_RETRIES = 2;
     logger.info(`Starting booking flow for ${roomType} with guest "${guestLastName}" (${numberOfRooms} room(s))`);
+
+    const { roomType: actualRoomType, availableBefore, roomsToBook } =
+      await this.startBookingUpToGuestDetails(roomType, guestLastName, numberOfRooms);
+
+    await this.clickConfirmAndContinue();
+    await this.handleConfirmationLetterNo();
+
+    logger.info(`✅ Booking flow completed for ${actualRoomType} with ${roomsToBook} room(s)`);
+    return { roomType: actualRoomType, availableBefore };
+  }
+
+  /**
+   * Front half of the booking flow, shared by `runBookingFlow()` and
+   * `runAbandonedBookingFlow()`: Close availability → Guest Management →
+   * New Reservation (with retry on the processing message) → select room(s)
+   * → Next → fill Last Name. Stops on Guest Details, BEFORE Confirm & Continue.
+   *
+   * @returns the room type actually selected, its availability on the
+   *          selection page and the number of rooms selected
+   */
+  async startBookingUpToGuestDetails(
+    roomType: string,
+    guestLastName: string,
+    numberOfRooms: number = 1,
+  ): Promise<{ roomType: string; availableBefore: number; roomsToBook: number }> {
+    const MAX_RETRIES = 2;
 
     // Close the availability modal first
     await this.closeAvailabilityModal();
@@ -1376,11 +1439,69 @@ export class RecreateAvailabilityPage extends BasePage {
     await this.fillLastName(guestLastName);
     await this.closeAvailabilityModal();
     //await this.closeAdvanceSearchIfVisible();
-    await this.clickConfirmAndContinue();
-    await this.handleConfirmationLetterNo();
 
-    logger.info(`✅ Booking flow completed for ${actualRoomType} with ${roomsToBook} room(s)`);
-    return { roomType: actualRoomType, availableBefore };
+    return { roomType: actualRoomType, availableBefore, roomsToBook };
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  //  Abandoned Booking Flow (cancel before confirmation)
+  // ──────────────────────────────────────────────────────────────
+
+  /**
+   * Leave the New Reservation flow from Guest Details without saving.
+   *
+   * Verified on QC2 (2026-10-30), no confirm prompt at either step:
+   *  1. Guest Details "Close" (`button.btn-light.btn-sm`, next to Confirm & Continue)
+   *     → back to Room Selection; the "+" selection and the room chip are kept.
+   *  2. Room Selection "Close" (`button.btn-soft-light`, next to Next)
+   *     → back to Guest Management.
+   *
+   * @param roomType  Selected room type; its availability is read on the Room
+   *                  Selection page in between the two Close clicks
+   * @returns availability shown for the room type on Room Selection after
+   *          leaving Guest Details
+   */
+  async abandonBookingOnGuestDetails(roomType: string): Promise<number> {
+    logger.info('Abandoning booking on Guest Details (Close, without Confirm & Continue)');
+
+    const guestDetailsClose = this.page.locator('button.btn-light.btn-sm', { hasText: /^\s*Close\s*$/ });
+    await this.elementActions.click(guestDetailsClose, 'Guest Details Close button');
+    await this.confirmContinueButton.waitFor({ state: 'hidden', timeout: 15000 });
+    await this.waitForRoomSelectionTableLoaded();
+
+    const availableOnSelectionPage = await this.getRoomAvailabilityOnSelectionPage(roomType);
+    logger.info(`Room Selection shows ${availableOnSelectionPage} room(s) for "${roomType}" after leaving Guest Details`);
+
+    const roomSelectionClose = this.page.locator('button.btn-soft-light', { hasText: /^\s*Close\s*$/ });
+    await this.elementActions.click(roomSelectionClose, 'Room Selection Close button');
+    await this.guestManagementHeading.waitFor({ state: 'visible', timeout: 15000 });
+
+    logger.info('✅ Booking abandoned – back on Guest Management, nothing confirmed');
+    return availableOnSelectionPage;
+  }
+
+  /**
+   * Start a booking and cancel it before confirmation: Close availability →
+   * Guest Management → New Reservation → select room(s) → Next → fill Last Name
+   * → Close (NOT Confirm & Continue) → Close → Guest Management.
+   *
+   * @returns the room type actually selected (may differ if the requested type had
+   *          no availability), its availability on Room Selection before selecting,
+   *          its availability after abandoning, and the number of rooms selected
+   */
+  async runAbandonedBookingFlow(
+    roomType: string,
+    guestLastName: string,
+    numberOfRooms: number = 1,
+  ): Promise<{ roomType: string; availableBefore: number; availableAfterAbandon: number; roomsSelected: number }> {
+    logger.info(`Starting abandoned booking flow for ${roomType} with guest "${guestLastName}" (${numberOfRooms} room(s))`);
+
+    const { roomType: actualRoomType, availableBefore, roomsToBook } =
+      await this.startBookingUpToGuestDetails(roomType, guestLastName, numberOfRooms);
+
+    const availableAfterAbandon = await this.abandonBookingOnGuestDetails(actualRoomType);
+
+    return { roomType: actualRoomType, availableBefore, availableAfterAbandon, roomsSelected: roomsToBook };
   }
 
   // ──────────────────────────────────────────────────────────────

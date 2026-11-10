@@ -23,7 +23,7 @@ test.describe.serial('FrontOffice Setup - Parameter Setup - Predefined Charge', 
     expect(user).toBeDefined();
 
     logger.info('Logging in and selecting property for Predefined Charge flow');
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     // Test parameters
     const chargeAmount = '1000.00';

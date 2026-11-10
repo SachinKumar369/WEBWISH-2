@@ -26,7 +26,7 @@ test.describe.serial('FrontOffice Setup - Client Parameters - Action Type', () =
 
     logger.info('Logging in and navigating to Action Type');
 
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     // ✅ No change here — wrapper handles CRUD engine internally
     await actionTypePage.runActionTypeCreateDeleteFlow();

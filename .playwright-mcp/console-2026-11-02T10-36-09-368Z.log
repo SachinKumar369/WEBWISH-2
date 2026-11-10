@@ -1,0 +1,111 @@
+[    1174ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "username"): (More info: https://goo.gl/9p2vKq) %o @ https://qc2.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D:0
+[   22850ms] [ERROR] Connecting to 'https://api.ipify.org/?format=json' violates the following Content Security Policy directive: "connect-src 'self' https://qc2.prologicfirst.in". The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:0
+[   22851ms] [ERROR] Fetch API cannot load https://api.ipify.org/?format=json. Refused to connect because it violates the document's Content Security Policy. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:0
+[   22858ms] [ERROR] Running the JavaScript URL violates the following Content Security Policy directive 'script-src 'self' 'unsafe-eval''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/select-property:0
+[ 2997483ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://qc2.prologicfirst.in/Webwish_API/api/Master/ChargeCode/CreateChargeCode:0
+[ 3000508ms] [ERROR] ERROR TypeError: Cannot read properties of undefined (reading 'filter')
+    at _.onSearch (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:1:286780)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:1:288215
+    at cD (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1142365)
+    at Object.Le [as next] (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1142542)
+    at I.next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:788509)
+    at D._next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:788193)
+    at D.next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:787888)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:785851
+    at m (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:814026)
+    at Dv.next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:785690) @ https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:8
+[ 4757765ms] [ERROR] Connecting to 'https://cdn.lordicon.com/msoeawqm.json' violates the following Content Security Policy directive: "connect-src 'self' https://qc2.prologicfirst.in". The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:0
+[ 4757765ms] [ERROR] Fetch API cannot load https://cdn.lordicon.com/msoeawqm.json. Refused to connect because it violates the document's Content Security Policy. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:0
+[ 4757771ms] [ERROR] ERROR Error: Uncaught (in promise): TypeError: Failed to fetch
+TypeError: Failed to fetch
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:28967
+    at Rt.o.<computed> (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:23076)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:475224
+    at Generator.next (<anonymous>)
+    at t (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220804)
+    at c (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221006)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221065
+    at new n (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:28013)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220947
+    at y.loadIconData (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:475285)
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:28967
+    at Rt.o.<computed> (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:23076)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:475224
+    at Generator.next (<anonymous>)
+    at t (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220804)
+    at c (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221006)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221065
+    at new n (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:28013)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220947
+    at y.loadIconData (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:475285)
+    at ct (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:25611)
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:24685
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:24793
+    at t (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220839)
+    at b (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221042)
+    at I.invoke (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16138)
+    at Object.onInvoke (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1113087)
+    at I.invoke (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16078)
+    at z.run (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:11491)
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:26414 @ https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:8
+[ 4763231ms] [ERROR] ERROR TypeError: Cannot read properties of undefined (reading 'nativeElement')
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1452125
+    at I.invoke (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16138)
+    at z.run (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:11491)
+    at vc.runOutsideAngular (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1113992)
+    at Me.open (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1451985)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:1:897030
+    at cD (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1142365)
+    at Le (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1142595)
+    at HTMLInputElement.<anonymous> (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1264028)
+    at I.invokeTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16756) @ https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:8
+[ 4949107ms] [ERROR] Connecting to 'https://cdn.lordicon.com/msoeawqm.json' violates the following Content Security Policy directive: "connect-src 'self' https://qc2.prologicfirst.in". The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:0
+[ 4949108ms] [ERROR] Fetch API cannot load https://cdn.lordicon.com/msoeawqm.json. Refused to connect because it violates the document's Content Security Policy. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:0
+[ 4949112ms] [ERROR] ERROR Error: Uncaught (in promise): TypeError: Failed to fetch
+TypeError: Failed to fetch
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:28967
+    at Rt.o.<computed> (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:23076)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:475224
+    at Generator.next (<anonymous>)
+    at t (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220804)
+    at c (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221006)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221065
+    at new n (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:28013)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220947
+    at y.loadIconData (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:475285)
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:28967
+    at Rt.o.<computed> (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:23076)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:475224
+    at Generator.next (<anonymous>)
+    at t (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220804)
+    at c (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221006)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221065
+    at new n (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:28013)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220947
+    at y.loadIconData (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:475285)
+    at ct (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:25611)
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:24685
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:24793
+    at t (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:220839)
+    at b (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:21:221042)
+    at I.invoke (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16138)
+    at Object.onInvoke (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:1113087)
+    at I.invoke (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16078)
+    at z.run (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:11491)
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:26414 @ https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:8
+[ 5082735ms] [ERROR] Running the JavaScript URL violates the following Content Security Policy directive 'script-src 'self' 'unsafe-eval''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/pms/SystemSetup/SSNC04_CPCHRGCODE:0
+[ 5084349ms] [ERROR] Running the JavaScript URL violates the following Content Security Policy directive 'script-src 'self' 'unsafe-eval''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/pms/SystemSetup/HK09_QHK09:0
+[ 5084422ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/Settings/Get_GridSettings:0
+[ 5084441ms] [ERROR] ERROR TypeError: this.userRights?.some is not a function
+    at ye.hasAccess (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:1:2543915)
+    at ye.populate_ActionButtonList (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:1:2534015)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:1:2544387
+    at Object.next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:1:921279)
+    at I.next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:788509)
+    at D._next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:788193)
+    at D.next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:787888)
+    at m._next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:788193)
+    at m.next (https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:787888)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:9:801515 @ https://qc2.prologicfirst.in/Webwish_APP/main.7c350fc180315402.js:8
+[64818744ms] [ERROR] Failed to load resource: net::ERR_NETWORK_CHANGED @ https://qc2.prologicfirst.in/Webwish_API/api/Notifications/Load_Notifications:0
+[65502332ms] [ERROR] Blocked confirm('Are you sure ?') during beforeunload. @ https://qc2.prologicfirst.in/Webwish_APP/pms/SystemSetup/HK09_QHK09:0

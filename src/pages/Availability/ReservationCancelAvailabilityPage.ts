@@ -63,6 +63,9 @@ const SEARCH_API = '/FrontDesk/Advance/GetAdvanceSearchData';
  * - Guest Management opens with the filter chip "Quick Search : Expected Arrival (Today)", which hides
  *   reservations arriving on other days. Its `button.btn-close` removes it and re-runs
  *   POST `FrontDesk/Advance/GetAdvanceSearchData` (quick_Button_Ind "EA" → ""). See clearQuickSearchFilter().
+ * - Next to the search box a status legend `ul.legend__track` (li.legend__item[title="Waitlisted" … "NoShow", "All"],
+ *   each a button.legend__button) filters the grid by status (verified 2026-10-30). "All" is clicked before
+ *   searching so every status is listed. See selectAllStatusFilter().
  */
 export class ReservationCancelAvailabilityPage extends BasePage {
   private readonly elementActions: ElementActions;
@@ -75,6 +78,8 @@ export class ReservationCancelAvailabilityPage extends BasePage {
   private readonly gridSearchInput: Locator;
   private readonly gridRows: Locator;
   private readonly quickSearchChipClose: Locator;
+  private readonly gridRefreshButton: Locator;
+  private readonly statusAllFilter: Locator;
 
   /* ── Booking confirmation page ── */
   private readonly confirmationPage: Locator;
@@ -113,6 +118,9 @@ export class ReservationCancelAvailabilityPage extends BasePage {
       .locator('.filters-list > div')
       .filter({ hasText: /Quick Search\s*:/ })
       .locator('button.btn-close');
+    this.gridRefreshButton = this.page.locator('button.app-toolbar__btn[title="Refresh"]:visible').first();
+    // Status legend `ul.legend__track` > `li.legend__item[title=<status>]` > button (not the "All ▾" search-scope button)
+    this.statusAllFilter = this.page.locator('ul.legend__track li.legend__item[title="All"] button.legend__button:visible').first();
 
     // Booking confirmation page
     this.confirmationPage = this.page.locator('app-guest-confirmation');
@@ -224,6 +232,26 @@ export class ReservationCancelAvailabilityPage extends BasePage {
   }
 
   /**
+   * Click "All" in the Guest Management status legend (Waitlisted / Confirmed / Hold / Inhouse /
+   * Checked-out / Cancelled / NoShow / All), so the grid lists reservations of every status before searching.
+   */
+  async selectAllStatusFilter(): Promise<void> {
+    await this.statusAllFilter.waitFor({ state: 'visible', timeout: 30000 });
+    // The click may only filter client-side, so a missing search reload is fine
+    const reload = this.page.waitForResponse(r => r.url().includes(SEARCH_API) && r.ok(), { timeout: 15000 }).catch(() => null);
+    await this.statusAllFilter.evaluate(el => (el as { click: () => void }).click());
+    await reload;
+    logger.info('Selected the "All" status filter');
+  }
+
+  /** Type `text` into the Guest Management grid search and press Enter. */
+  private async searchGrid(text: string): Promise<void> {
+    await this.gridSearchInput.fill('');
+    await this.gridSearchInput.pressSequentially(text, { delay: 30 });
+    await this.gridSearchInput.press('Enter');
+  }
+
+  /**
    * Search the Guest Management grid for `confirmationNo` and open it
    * (Reservation Details summary view …/SE/<conf no>).
    */
@@ -231,17 +259,33 @@ export class ReservationCancelAvailabilityPage extends BasePage {
     logger.info(`Opening reservation ${confirmationNo} from Guest Management`);
     await this.navigateToGuestManagement();
     await this.clearQuickSearchFilter();
-
-    await this.gridSearchInput.fill('');
-    await this.gridSearchInput.pressSequentially(confirmationNo, { delay: 30 });
-    await this.gridSearchInput.press('Enter');
+    await this.selectAllStatusFilter();
 
     const row = this.gridRows.filter({ hasText: confirmationNo }).first();
-    await row.waitFor({ state: 'visible', timeout: 30000 });
+    await this.searchGrid(confirmationNo);
+    // The search only filters the rows already loaded. Coming back from the booking confirmation panel can leave a list
+    // loaded before the booking (verified 2026-10-21), so reload the grid and search again.
+    if (!(await row.waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false))) {
+      logger.warn(`Reservation ${confirmationNo} not in the loaded grid. Refreshing Guest Management and searching again`);
+      const reload = this.page.waitForResponse(r => r.url().includes(SEARCH_API) && r.ok(), { timeout: 30000 }).catch(() => null);
+      await this.gridRefreshButton.evaluate(el => (el as { click: () => void }).click());
+      await reload;
+      await this.clearQuickSearchFilter();
+      await this.selectAllStatusFilter();
+      await this.searchGrid(confirmationNo);
+      await row.waitFor({ state: 'visible', timeout: 30000 });
+    }
     // Row action icons are covered by overlays → JS click
     await row.locator('[title="Open"]').first().evaluate(el => (el as { click: () => void }).click());
 
-    await this.page.waitForURL(url => url.href.includes(`/SE/${confirmationNo}`), { timeout: 60000 });
+    // Open lands on the summary …/SE/<conf no>, or (seen 2026-11-09 for a multi-guest booking) on the first
+    // stay's per-stay view …/DE/<reservation id>. From there "View all bookings" leads to the summary.
+    await this.page.waitForURL(url => url.href.includes(`/SE/${confirmationNo}`) || /\/DE\/\d+/.test(url.href), { timeout: 60000 });
+    if (!this.page.url().includes(`/SE/${confirmationNo}`)) {
+      logger.info(`Open went to the per-stay view (${this.page.url()}). Going to all bookings`);
+      await this.viewAllBookingsButton.waitFor({ state: 'visible', timeout: 90000 });
+      await this.backToAllBookings(confirmationNo);
+    }
     await this.stayHeadings.first().waitFor({ state: 'visible', timeout: 90000 });
     logger.info(`✅ Reservation ${confirmationNo} opened`);
   }

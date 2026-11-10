@@ -39,7 +39,7 @@ test.describe.serial('Client Parameters - All Screens', () => {
 
       logger.info(`Executing for: ${screen}`);
 
-      await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+      await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
       await cpPage.runFlow();
 

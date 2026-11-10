@@ -106,6 +106,8 @@ async function verifyAvailability(futurePage: FutureReservationAvailabilityPage,
  */
 test.describe.serial('Availability - Future-dated reservation reduces availability on the stay nights', () => {
   test.afterAll(async () => {
+    // Cancelling a multi-guest booking stay by stay takes well over the default 30s hook timeout
+    test.setTimeout(5 * 60 * 1000);
     // Cleanup: if a run fails between booking and cancelling, don't leave the rooms blocked on QC
     if (sharedPage && !sharedPage.isClosed() && state?.booking && !state.cancelled) {
       logger.warn(`Cleanup: cancelling reservation ${state.booking.confirmationNo} left by a failed run`);

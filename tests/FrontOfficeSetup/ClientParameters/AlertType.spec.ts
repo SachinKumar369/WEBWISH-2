@@ -26,7 +26,7 @@ test.describe.serial('FrontOffice Setup - Client Parameters - Alert Types', () =
 
     logger.info('Logging in and navigating to Alert Types');
 
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     // ✅ Same pattern as Action Type
     await alertTypePage.runAlertTypeCreateDeleteFlow();

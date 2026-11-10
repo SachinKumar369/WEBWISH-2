@@ -23,7 +23,7 @@ test.describe.serial('FrontOffice Setup - Parameter Setup - Public Area', () => 
     expect(user).toBeDefined();
 
     logger.info('Logging in and selecting property for Public Area flow');
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     await publicAreaPage.openPublicAreaPage();
     await publicAreaPage.validateDuplicatePublicAreaCode();

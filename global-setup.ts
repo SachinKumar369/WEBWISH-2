@@ -4,8 +4,8 @@ import { testDataManager } from './src/utils/TestDataManager';
 
 async function globalSetup(config: FullConfig) {
 
-  const browser = await chromium.launch();
-  const context = await browser.newContext();
+  const browser = await chromium.launch({ headless: true, args: ['--start-maximized'] });
+  const context = await browser.newContext({ viewport: null, ignoreHTTPSErrors: true });
   const page = await context.newPage();
 
   await page.goto('https://qc2webwish.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D');

@@ -119,7 +119,7 @@ export class MultiRoomTypeReservationPage extends BasePage {
 
     const selectionPageAvailability: Record<string, number[]> = {};
     for (const { roomType, rooms } of selections) {
-      const perNight = await this.future.getStayNightAvailability(roomType, stay.nights);
+      const perNight = await this.future.getStayNightAvailability(roomType, stay);
       selectionPageAvailability[roomType] = perNight;
       logger.info(`Room selection "${roomType}" per night: ${perNight.join(', ')}`);
       if (perNight.length !== stay.nights || Math.min(...perNight) < rooms) {

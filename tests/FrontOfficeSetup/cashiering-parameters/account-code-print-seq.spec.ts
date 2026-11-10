@@ -23,7 +23,7 @@ test.describe.serial('FrontOffice Setup - Cashiering Parameters - Account Code P
     expect(user).toBeDefined();
 
     logger.info('Logging in and selecting property for Account Code print sequence flow');
-    await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+    await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
     const printSeqList = await accountCodePrintSeqPage.runCollectAllPrintSeqNoFlow();
 

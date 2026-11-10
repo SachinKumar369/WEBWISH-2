@@ -96,6 +96,17 @@ export class NightAuditPage extends BasePage {
   // Night Audit card on dashboard
   private readonly NIGHT_AUDIT_DASHBOARD_CARD = '.card-body:has-text("Night Audit")';
 
+  /* ── Sidebar Navigation ── */
+  private readonly sidebarNightAuditLink = this.page
+    .locator('.simplebar-content a')
+    .filter({ hasText: /^\s*Night Audit\s*$/ })
+    .first();
+  // Fallback parent menu, used only if Night Audit is nested and not shown directly
+  private readonly sidebarSystemSetupLink = this.page
+    .locator('.simplebar-content a')
+    .filter({ hasText: 'System Setup' })
+    .first();
+
   constructor(page: Page, context: BrowserContext) {
     super(page, context);
     this.elementActions = new ElementActions(page);
@@ -119,6 +130,45 @@ export class NightAuditPage extends BasePage {
       logger.info('Successfully navigated to Night Audit page');
     } catch (error) {
       logger.error('Failed to navigate to Night Audit page', error as Error);
+      throw error;
+    }
+  }
+
+  /**
+   * Open Night Audit from the left sidebar.
+   * The sidebar is collapsed by default; moving the mouse to the left edge expands it.
+   * We use page.mouse.move (not hover on .simplebar-content) because that element is
+   * hidden while the sidebar is collapsed. If Night Audit is not shown as a top-level
+   * item, the System Setup parent menu is expanded first.
+   */
+  async openNightAuditFromSidebar(): Promise<void> {
+    try {
+      logger.info('Opening Night Audit from the left sidebar');
+
+      // Move the mouse to the left edge to expand the collapsed sidebar
+      await this.page.mouse.move(5, 400);
+      await this.page.waitForTimeout(1500);
+
+      const directlyVisible = await this.sidebarNightAuditLink
+        .waitFor({ state: 'visible', timeout: 3000 })
+        .then(() => true)
+        .catch(() => false);
+
+      if (!directlyVisible) {
+        logger.info('Night Audit not visible at top level, expanding System Setup menu');
+        await this.elementActions.click(this.sidebarSystemSetupLink, 'System Setup sidebar link');
+        await this.page.waitForTimeout(1000);
+      }
+
+      await this.elementActions.click(this.sidebarNightAuditLink, 'Night Audit sidebar link');
+      await this.page.waitForURL('**/NAN_QNA01**');
+      await this.waitForNightAuditPageLoad();
+
+      // Move the mouse away so the sidebar collapses and does not cover the page
+      await this.page.mouse.move(800, 400);
+      logger.info('Night Audit opened from sidebar');
+    } catch (error) {
+      logger.error('Failed to open Night Audit from sidebar', error as Error);
       throw error;
     }
   }

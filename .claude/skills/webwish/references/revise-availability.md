@@ -87,7 +87,10 @@ Runtime ≈ 1.2 min for all three. The suite is idempotent: REV_AVAIL_003 resets
 8. **Login**: deep links / storageState don't work ("Invalid Login Url!") → one shared `BrowserContext/Page` across serial tests, created in `getSharedSession()`; `afterAll` pauses (if `KEEP_BROWSER_OPEN`) and closes it.
 9. `BasePage.waitForNetworkIdle()` (`waitForLoadState('networkidle')`) does nothing useful in this SPA after initial load — wait on specific responses instead.
 10. Repo tsconfig has no DOM lib → avoid `document` inside `page.evaluate` in page objects (tsc/eslint error); prefer locators (`textContent`, `evaluateAll`).
-11. The `debug: Error processing property … "@class"` log spam comes from the existing property-selection code, not this flow — harmless.
+11. **Don't touch someone else's revision** (verified 2026-10-29): replacing an existing revision with a smaller one fails with `Error — Total Rooms cannot be less than Max Booked Rooms. (2761)` when bookings rely on it (e.g. "Bed Type Standard Room" had +100). A reset to 0 would also destroy it. Pick a room type whose `getRevisionByDate()` is empty (see SU_AVAIL_006 in `basic-availability.spec.ts`), and only clean up after a successful save.
+12. Right after Save → OK, `getRevisionByDate()` can still return the old labels. Use `expect.poll` for the new value.
+13. After `openAvailabilityManagement()` the filter panel is already open. Calling `ensureRoomTypeCalendar()` then clicks the toolbar Filter button behind it and creates a second `app-room-type-availability-filter` (strict-mode violation). Use `selectRoomTypeAndApply()` first, and `ensureRoomTypeCalendar()` only to switch room types later.
+14. The `debug: Error processing property … "@class"` log spam comes from the existing property-selection code, not this flow — harmless.
 
 ## Page-object API (ReviseAvailabilityPage)
 

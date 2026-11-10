@@ -55,8 +55,8 @@ export class HousekeepingOperationsPage extends BasePage {
   private readonly toolbarFilterButton = this.page.locator('button[title="Filter"]').first();
   private readonly moreToolbarOptions = this.page.locator('[aria-label="More toolbar options"]').first();
 
-  /* ── Room Grid ── */
-  private readonly roomCards = this.page.locator('.card-list-card--selectable');
+  /* ── Room List (the page opens in LIST view; cells are `[data-col-field]`) ── */
+  private readonly roomRows = this.page.locator('app-data-grid .dg-row').filter({ has: this.page.locator('[data-col-field="room_No"]') });
   private readonly selectAllButton = this.page.getByRole('button', { name: 'Select All' });
 
   /* ── Legend Buttons ── */
@@ -65,15 +65,18 @@ export class HousekeepingOperationsPage extends BasePage {
 
   /* ── Quick Access Panel ── */
   private readonly quickAccessButton = this.page.locator('.side-button.shadow-lg');
-  private readonly availabilityQuickLink = this.page.locator('button.list-group-item').filter({ hasText: 'Availability' });
+  //private readonly availabilityQuickLink = this.page.locator('button.list-group-item').filter({ hasText: 'Availability' });
 
+  private readonly availabilityQuickLink = this.page.getByRole('button', { name: 'Availability' });
   /* ── Filter Dialog ── */
   private readonly filterDialog = this.page.locator('.modal.show, ngb-modal-window[role="dialog"]').last();
   private readonly filterApplyButton = this.page.locator('.modal.show').last().getByRole('button', { name: 'Apply' });
   private readonly filterCloseButton = this.page.locator('.modal.show').last().getByRole('button', { name: 'Close' });
 
   /* ── Set Permanent OOO Dialog ── */
-  private readonly setPermanentOooButton = this.page.locator('button:has-text("Set Permanent Out of Order")');
+  private readonly setPermanentOooButton = this.page.locator('button:visible').filter({ hasText: /^\s*Set Permanent Out of Order\s*$/ }).first();
+  private readonly oooDialog = this.page.locator('ngb-modal-window').filter({ has: this.page.locator('app-permanent-out-of-order') }).last();
+  private readonly oooRows = this.oooDialog.locator('#tblRooms_data tbody tr');
 
   /* ── Success/Error Dialogs ── */
   private readonly successOkButton = this.page.locator('.swal2-popup').getByRole('button', { name: 'OK' });
@@ -172,7 +175,8 @@ export class HousekeepingOperationsPage extends BasePage {
       const bodyRows = dialog.querySelectorAll('.dg-body-row, .dg-row');
 
       for (const row of bodyRows) {
-        const cells = row.querySelectorAll('.dg-cell, .dg-cell-value-wrap');
+        // Only .dg-cell: .dg-cell-value-wrap is nested inside it, so matching both counted every day twice
+        const cells = row.querySelectorAll('.dg-cell');
         if (cells.length <= 1) continue;
 
         // First cell is the room type name
@@ -261,6 +265,8 @@ export class HousekeepingOperationsPage extends BasePage {
     });
 
     for (const [roomType, counts] of parsed) {
+      // Skip the summary rows (Total Saleable, Total Booked, Occupancy %, Total Available)
+      if (/^(Total\s|Occupancy)/i.test(roomType)) continue;
       availability.set(roomType, counts);
     }
 
@@ -345,46 +351,44 @@ export class HousekeepingOperationsPage extends BasePage {
   }
 
   /**
-   * Select a room type in the filter dialog.
-   * @param roomTypeCode - The room type code/name (e.g., "DLXD", "LPT")
+   * Pick `value` in the filter dialog dropdown labelled `label`.
+   * The dropdowns are `app-smart-dropdown` (not ng-select): control `.sdd-control[role=combobox]`, options
+   * `.sdd-option` with the name in `.sdd-option__label` and the code in `.sdd-option__secondary`
+   * (e.g. "Classic Heritage" / BEAC). Matches the name or code exactly, ignoring case (verified 2026-11-09).
    */
-  async selectFilterRoomType(roomTypeCode: string): Promise<void> {
-    logger.info(`Selecting room type filter: ${roomTypeCode}`);
+  private async selectFilterOption(label: string, value: string): Promise<void> {
+    const modal = this.page.locator('ngb-modal-window').last();
+    const control = modal.locator('.col-6')
+      .filter({ has: this.page.locator('label', { hasText: new RegExp(`^\\s*${label}\\s*$`) }) })
+      .locator('.sdd-control');
+    await control.click();
 
-    const modal = this.page.locator('.modal.show, ngb-modal-window[role="dialog"]').last();
-    const ngSelects = modal.locator('ng-select');
-
-    // First ng-select is Room Type
-    await ngSelects.nth(0).click();
-    await this.page.waitForTimeout(1000);
-
-    // Select the matching option
-    const option = this.page.locator('.ng-option').filter({ hasText: roomTypeCode }).first();
+    const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const exact = new RegExp(`^\\s*${escaped}\\s*$`, 'i');
+    const option = this.page.locator('.sdd-option').filter({
+      has: this.page.locator('.sdd-option__label, .sdd-option__secondary', { hasText: exact }),
+    }).first();
     await option.click();
     await this.page.waitForTimeout(500);
+  }
 
-    logger.info(`Room type filter selected: ${roomTypeCode}`);
+  /**
+   * Select a room type in the filter dialog.
+   * @param roomType - The room type name or code (e.g., "Classic Heritage" or "BEAC")
+   */
+  async selectFilterRoomType(roomType: string): Promise<void> {
+    logger.info(`Selecting room type filter: ${roomType}`);
+    await this.selectFilterOption('Room Type', roomType);
+    logger.info(`Room type filter selected: ${roomType}`);
   }
 
   /**
    * Select a selling status in the filter dialog.
-   * @param sellingStatus - The selling status (e.g., "Vacant", "Occupied")
+   * @param sellingStatus - "Vacant", "Occupied", "Permanent Out Of Order", "HOUSE Use", "PRE-ASSIGN" (or the code VA/OC/PO…)
    */
   async selectFilterSellingStatus(sellingStatus: string): Promise<void> {
     logger.info(`Selecting selling status filter: ${sellingStatus}`);
-
-    const modal = this.page.locator('.modal.show, ngb-modal-window[role="dialog"]').last();
-    const ngSelects = modal.locator('ng-select');
-
-    // Second ng-select is Selling Status
-    await ngSelects.nth(1).click();
-    await this.page.waitForTimeout(1000);
-
-    // Select the matching option
-    const option = this.page.locator('.ng-option').filter({ hasText: sellingStatus }).first();
-    await option.click();
-    await this.page.waitForTimeout(500);
-
+    await this.selectFilterOption('Selling Status', sellingStatus);
     logger.info(`Selling status filter selected: ${sellingStatus}`);
   }
 
@@ -461,113 +465,80 @@ export class HousekeepingOperationsPage extends BasePage {
   //  ROOM SELECTION
   // ──────────────────────────────────────────────────────────────
 
+  /** Rendered list rows as { room, type code, selling status code, stay dates } (the list is virtual, ~25 rows rendered). */
+  async getRoomRows(): Promise<{ room: string; type: string; selling: string; stayDates: string }[]> {
+    return this.roomRows.evaluateAll(rows => rows.map(r => {
+      const cell = (f: string) => (r.querySelector(`[data-col-field="${f}"]`)?.textContent || '').trim();
+      return { room: cell('room_No'), type: cell('room_Type_Code'), selling: cell('selling_Status_code'), stayDates: cell('stay_Dates') };
+    }));
+  }
+
   /**
-   * Click on a room card by room number to select it and show context actions.
-   * @param roomNumber - The room number to click
+   * Select a room in the list by ticking its row checkbox (this shows the action bar with
+   * "Set Permanent Out of Order"). Any other ticked rows are unticked first, so the OOO dialog
+   * only lists this room.
+   * @param roomNumber - The room number to select
    */
   async clickRoom(roomNumber: string): Promise<void> {
-    logger.info(`Clicking room ${roomNumber}`);
-    const roomCard = this.roomCards.filter({ hasText: roomNumber }).first();
-    await roomCard.click();
-    await this.page.waitForTimeout(2000);
-    logger.info(`Room ${roomNumber} clicked`);
+    logger.info(`Selecting room ${roomNumber}`);
+    const ticked = this.roomRows.locator('input.dg-select-checkbox:checked');
+    while (await ticked.count() > 0) {
+      await ticked.first().uncheck();
+    }
+    // Room numbers render with a leading space (" A102")
+    const row = this.roomRows.filter({
+      has: this.page.locator('[data-col-field="room_No"]', { hasText: new RegExp(`^\\s*${roomNumber}\\s*$`) }),
+    }).first();
+    await row.locator('input.dg-select-checkbox').check();
+    await this.page.waitForTimeout(800);
+    logger.info(`Room ${roomNumber} selected`);
   }
 
   /**
-   * Get the count of visible room cards.
+   * Get the count of visible room rows.
    */
   async getVisibleRoomCount(): Promise<number> {
-    return this.roomCards.count();
+    return this.roomRows.count();
   }
 
   /**
-   * Get room types currently visible in the grid.
+   * Get room type codes currently visible in the list.
    */
   async getVisibleRoomTypes(): Promise<string[]> {
-    const types = await this.page.evaluate(() => {
-      const els = document.querySelectorAll('.guest-card');
-      const types = new Set<string>();
-      for (const el of Array.from(els)) {
-        const text = el.textContent?.trim();
-        if (text) {
-          // Extract room type (non-numeric part)
-          const match = text.match(/[A-Za-z\s]+$/);
-          if (match) types.add(match[0].trim());
-        }
-      }
-      return Array.from(types);
-    });
-    return types;
+    const rows = await this.getRoomRows();
+    return Array.from(new Set(rows.map(r => r.type).filter(Boolean)));
   }
 
   /**
-   * Get room numbers from the filtered grid that do NOT have a booking.
-   * Rooms with a booking show a `.mdi-account` icon (person icon).
-   * These rooms are skipped because they cannot be set as Out of Order.
+   * Get room numbers from the filtered list that do NOT have a booking.
+   * Rooms with a guest attached show their Stay Dates (e.g. "21 Sep - 22 Nov 2026"); those are
+   * skipped because they cannot be set as Out of Order.
    *
    * @param maxRooms - Maximum number of rooms to collect
    * @returns Array of room numbers without bookings
    */
   async getRoomNumbersWithoutBooking(maxRooms: number): Promise<string[]> {
     logger.info(`Collecting up to ${maxRooms} room numbers without bookings`);
-
-    const roomNumbers = await this.page.evaluate((max) => {
-      const cards = document.querySelectorAll('.card-list-card--selectable');
-      const result: string[] = [];
-
-      for (const card of Array.from(cards)) {
-        if (result.length >= max) break;
-
-        // Skip rooms that have a booking (indicated by the mdi-account person icon)
-        const hasBookingIcon = !!card.querySelector('.mdi-account, .mdi.mdi-account');
-        if (hasBookingIcon) continue;
-
-        // Extract room number
-        const roomNum = card.querySelector('h5')?.textContent?.trim();
-        if (roomNum) {
-          result.push(roomNum);
-        }
-      }
-
-      return result;
-    }, maxRooms);
-
+    const roomNumbers = (await this.getRoomRows())
+      .filter(r => r.room && !r.stayDates)
+      .slice(0, maxRooms)
+      .map(r => r.room);
     logger.info(`Found ${roomNumbers.length} rooms without bookings: ${roomNumbers.join(', ')}`);
     return roomNumbers;
   }
 
   /**
-   * Get a room number with a specific selling status badge.
-   * Searches visible room cards for one matching the selling status.
+   * Get a room number with a specific selling status (list column "Selling Status").
+   * Note: this is TODAY's status, so a P-OOO starting tomorrow still shows "VA".
    *
-   * @param sellingStatus - The selling status badge text (e.g., "PO" for Permanent OOO)
+   * @param sellingStatus - The selling status code (e.g., "PO" for Permanent OOO, "OC" for occupied)
    * @param maxRooms - Maximum number of rooms to scan
    * @returns The first room number matching the selling status, or empty string
    */
   async getRoomWithSellingStatus(sellingStatus: string, maxRooms: number = 10): Promise<string> {
     logger.info(`Looking for room with selling status: ${sellingStatus}`);
-
-    const roomNumber = await this.page.evaluate(({ status, max }) => {
-      const cards = document.querySelectorAll('.card-list-card--selectable');
-      let count = 0;
-
-      for (const card of Array.from(cards)) {
-        if (count >= max) break;
-        count++;
-
-        // The selling status badge is in .card-list-top-left-badge
-        const badge = card.querySelector('.card-list-top-left-badge');
-        const badgeText = badge?.textContent?.trim();
-
-        if (badgeText === status) {
-          const roomNum = card.querySelector('h5')?.textContent?.trim();
-          if (roomNum) return roomNum;
-        }
-      }
-
-      return '';
-    }, { status: sellingStatus, max });
-
+    const match = (await this.getRoomRows()).slice(0, maxRooms).find(r => r.selling === sellingStatus);
+    const roomNumber = match?.room ?? '';
     logger.info(`Found room with status ${sellingStatus}: ${roomNumber || 'none'}`);
     return roomNumber;
   }
@@ -582,8 +553,33 @@ export class HousekeepingOperationsPage extends BasePage {
   async clickSetPermanentOoo(): Promise<void> {
     logger.info('Clicking Set Permanent Out of Order button');
     await this.elementActions.click(this.setPermanentOooButton, 'Set Permanent Out of Order button');
-    await this.page.waitForTimeout(2000);
+    await this.oooRows.first().waitFor({ state: 'visible', timeout: 30000 });
+    await this.page.waitForTimeout(1000);
     logger.info('Set Permanent Out of Order dialog opened');
+  }
+
+  /**
+   * Type DD/MM/YYYY Date From / Date To into an OOO table row. Row dates default to the business
+   * date and the header Apply does NOT copy dates into rows, so they must be typed per row.
+   * Date From must be AFTER the business date (error 774), Date To after Date From.
+   */
+  async setOooRowDates(rowIndex: number, dateFrom: string, dateTo: string): Promise<void> {
+    logger.info(`Setting OOO row ${rowIndex} dates: ${dateFrom} → ${dateTo}`);
+    const row = this.oooRows.nth(rowIndex);
+    // Date To first, so From is never after To while typing
+    for (const [col, date] of [[7, dateTo], [6, dateFrom]] as const) {
+      const input = row.locator(`td:nth-child(${col}) input.flatpickr-input[type="text"]`);
+      await input.click();
+      await input.fill('');
+      await input.pressSequentially(date, { delay: 20 });
+      await input.press('Enter');
+      await this.page.keyboard.press('Escape').catch(() => undefined);
+      const iso = date.split('/').reverse().join('-');
+      const value = await row.locator(`td:nth-child(${col}) input[type="hidden"]`).inputValue();
+      if (value !== iso) {
+        throw new Error(`OOO ${col === 6 ? 'Date From' : 'Date To'} not applied: expected ${iso}, field holds "${value}"`);
+      }
+    }
   }
 
   /**
@@ -637,9 +633,8 @@ export class HousekeepingOperationsPage extends BasePage {
    */
   async clickOooApply(): Promise<void> {
     logger.info('Clicking Apply in OOO dialog');
-    const modal = this.page.locator('.modal.show').last();
-    await modal.getByRole('button', { name: 'Apply' }).click();
-    await this.page.waitForTimeout(3000);
+    await this.oooDialog.locator('#dv-apply button').click();
+    await this.page.waitForTimeout(1500);
     logger.info('OOO Apply clicked');
   }
 
@@ -649,8 +644,7 @@ export class HousekeepingOperationsPage extends BasePage {
    */
   async checkOooRoomRow(rowIndex: number = 0): Promise<void> {
     logger.info(`Checking OOO room row ${rowIndex}`);
-    const modal = this.page.locator('.modal.show').last();
-    const checkbox = modal.locator('table tbody tr').nth(rowIndex).locator('input[type="checkbox"]').first();
+    const checkbox = this.oooRows.nth(rowIndex).locator('input[type="checkbox"]').first();
     await checkbox.check();
     await this.page.waitForTimeout(1000);
     logger.info('OOO room row checked');
@@ -661,9 +655,7 @@ export class HousekeepingOperationsPage extends BasePage {
    */
   async clickSaveSelectedRooms(): Promise<void> {
     logger.info('Clicking Save Selected Rooms');
-    const modal = this.page.locator('.modal.show').last();
-    await modal.getByRole('button', { name: 'Save Selected Rooms' }).click();
-    await this.page.waitForTimeout(3000);
+    await this.oooDialog.getByRole('button', { name: 'Save Selected Rooms' }).click();
     logger.info('Save Selected Rooms clicked');
   }
 
@@ -673,9 +665,7 @@ export class HousekeepingOperationsPage extends BasePage {
    */
   async clickReleaseSelectedRooms(): Promise<void> {
     logger.info('Clicking Release Selected Rooms');
-    const modal = this.page.locator('.modal.show').last();
-    await modal.getByRole('button', { name: 'Release Selected Rooms' }).click();
-    await this.page.waitForTimeout(3000);
+    await this.oooDialog.getByRole('button', { name: 'Release Selected Rooms' }).click();
     logger.info('Release Selected Rooms clicked');
   }
 
@@ -684,7 +674,9 @@ export class HousekeepingOperationsPage extends BasePage {
    * @returns The success status and message text
    */
   async handleSweetAlert(): Promise<{ success: boolean; message: string }> {
-    const swalVisible = await this.page.locator('.swal2-popup').isVisible().catch(() => false);
+    // Saves take a few seconds; wait for the popup instead of checking once
+    const swalVisible = await this.page.locator('.swal2-popup').waitFor({ state: 'visible', timeout: 20000 })
+      .then(() => true, () => false);
 
     if (swalVisible) {
       const text = await this.page.locator('.swal2-popup').textContent() || '';
@@ -730,8 +722,7 @@ export class HousekeepingOperationsPage extends BasePage {
    * Get the number of room rows in the OOO dialog table.
    */
   async getOooRoomRowCount(): Promise<number> {
-    const modal = this.page.locator('.modal.show').last();
-    return modal.locator('table tbody tr').count();
+    return this.oooRows.count();
   }
 
   /**
@@ -740,8 +731,7 @@ export class HousekeepingOperationsPage extends BasePage {
    */
   async checkAllOooRoomRows(): Promise<number> {
     logger.info('Checking all room checkboxes in OOO dialog');
-    const modal = this.page.locator('.modal.show').last();
-    const checkboxes = modal.locator('table tbody tr input[type="checkbox"]');
+    const checkboxes = this.oooRows.locator('input[type="checkbox"]');
     const count = await checkboxes.count();
 
     for (let i = 0; i < count; i++) {
@@ -769,55 +759,57 @@ export class HousekeepingOperationsPage extends BasePage {
       await this.page.waitForTimeout(1000);
     }
 
-    const modal = this.page.locator('.modal.show').last();
-    const isVisible = await modal.isVisible().catch(() => false);
-    if (isVisible) {
-      await modal.getByRole('button', { name: 'Close' }).click({ force: true }).catch(async () => {
-        await this.page.keyboard.press('Escape');
-      });
-      await this.page.waitForTimeout(1000);
+    // A successful save closes the dialog by itself (it fades out), so only close it when it stays open
+    const stillOpen = await this.oooDialog.waitFor({ state: 'detached', timeout: 3000 }).then(() => false, () => true);
+    if (stillOpen) {
+      await this.oooDialog.locator('button').filter({ hasText: /^\s*Close\s*$/ }).last()
+        .click({ force: true })
+        .catch(async () => {
+          await this.page.keyboard.press('Escape');
+        });
+      await this.oooDialog.waitFor({ state: 'detached', timeout: 5000 }).catch(() => undefined);
     }
   }
 
   /**
    * Full flow: Set a room as Permanent Out of Order.
    * @param roomNumber - Room number to set as OOO
-   * @param dateToDay - Day of month for Date To (e.g., 7)
+   * @param dateFrom - DD/MM/YYYY, must be after the business date
+   * @param dateTo - DD/MM/YYYY, after dateFrom
    * @param remarks - Remarks text
    * @returns The OOO result
    */
   async setRoomPermanentOutOfOrder(
     roomNumber: string,
-    dateToDay: number,
+    dateFrom: string,
+    dateTo: string,
     remarks: string
   ): Promise<OutOfOrderResult> {
-    logger.info(`Setting room ${roomNumber} as Permanent Out of Order`);
+    logger.info(`Setting room ${roomNumber} as Permanent Out of Order (${dateFrom} → ${dateTo})`);
 
-    // Step 1: Click on the room
+    // Step 1: Tick the room in the list
     await this.clickRoom(roomNumber);
 
     // Step 2: Click "Set Permanent Out of Order"
     await this.clickSetPermanentOoo();
 
-    // Step 3: Set Date To via flatpickr calendar
-    await this.setHeaderDateTo(dateToDay);
-
-    // Step 4: Set Remarks
+    // Step 3: Header Remarks + Apply (Apply copies only the Remarks into the rows)
     await this.setHeaderRemarks(remarks);
-
-    // Step 5: Click Apply to populate table
     await this.clickOooApply();
 
-    // Step 6: Check the room checkbox
+    // Step 4: Row dates are typed per row
+    await this.setOooRowDates(0, dateFrom, dateTo);
+
+    // Step 5: Check the room checkbox
     await this.checkOooRoomRow(0);
 
-    // Step 7: Click Save Selected Rooms
+    // Step 6: Click Save Selected Rooms
     await this.clickSaveSelectedRooms();
 
-    // Step 8: Handle success message
+    // Step 7: Handle success message
     const result = await this.handleSweetAlert();
 
-    // Step 9: Close the OOO dialog
+    // Step 8: Close the OOO dialog
     await this.closeOooDialog();
 
     const oooResult: OutOfOrderResult = {
@@ -825,8 +817,8 @@ export class HousekeepingOperationsPage extends BasePage {
       roomType: '',
       sellingStatus: 'VA',
       hkStatus: 'RC',
-      dateFrom: '',
-      dateTo: '',
+      dateFrom,
+      dateTo,
       remarks,
       success: result.success,
       message: result.message,
@@ -890,7 +882,7 @@ export class HousekeepingOperationsPage extends BasePage {
    * Get header inputs (Date From, Date To, Remarks) that are NOT inside the table.
    */
   private async getHeaderInputs() {
-    const modal = this.page.locator('.modal.show').last();
+    const modal = this.oooDialog;
     const allInputs = modal.locator('input[type="text"]');
     const inputs = await allInputs.all();
     const headerInputs = [];

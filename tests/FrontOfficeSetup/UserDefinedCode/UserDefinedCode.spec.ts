@@ -26,7 +26,7 @@ test.describe.serial('User Defined Codes - All Screens', () => {
 
       logger.info(`Executing User Defined Codes for: ${screen}`);
 
-      await loginPage.loginWithPropertySelection(user.username, user.password, 2);
+      await loginPage.loginWithPropertySelection(user.username, user.password, 0);
 
       await udcPage.runFlow();
 
