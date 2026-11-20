@@ -1,0 +1,112 @@
+[    1878ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "username"): (More info: https://goo.gl/9p2vKq) %o @ https://qc2.prologicfirst.in/Webwish_APP/login/VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D:1
+[   12714ms] [ERROR] Connecting to 'https://api.ipify.org/?format=json' violates the following Content Security Policy directive: "connect-src 'self' https://qc2.prologicfirst.in". The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[   12715ms] [ERROR] Fetch API cannot load https://api.ipify.org/?format=json. Refused to connect because it violates the document's Content Security Policy. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[  105172ms] [WARNING] The specified value "2026-11-17 to 2026-11-18" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[  292986ms] [WARNING] The specified value "2026-11-18 to 2026-11-21" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[  336838ms] [WARNING] The specified value "2026-11-23 to 2026-11-25" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[  366193ms] [WARNING] The specified value "2026-11-24 to 2026-11-26" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[  403775ms] [WARNING] The specified value "2026-11-06 to 2026-11-08" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[  428766ms] [WARNING] The specified value "2026-11-26 to 2026-11-28" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[  590662ms] [WARNING] The specified value "2026-11-27 to 2026-11-29" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[  650887ms] [WARNING] The specified value "2026-11-06 to 2026-11-07" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[  663699ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/GuestReservation/CreateReservation:1
+[  696683ms] [LOG] {code: 99, description: Stay Details, account_Id: 2026111113522803} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[  748717ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/GuestReservation/CreateReservation:1
+[  814312ms] [WARNING] The specified value "2026-12-01 to 2026-12-03" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[  845888ms] [LOG] {code: 99, description: Stay Details, account_Id: 202611111355360420} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[  883275ms] [LOG] {code: 99, description: Stay Details, account_Id: 202611111355360466} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[  900531ms] [LOG] {code: 99, description: Stay Details, account_Id: 202611111355360466} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[  997035ms] [WARNING] The specified value "2026-11-20 to 2026-11-21" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 1015931ms] [LOG] {code: 99, description: Stay Details, account_Id: 202611111358160920} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 1018865ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/GuestReservation/ValidateRateAvailability:1
+[ 1021232ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/GuestReservation/CreateReservationTemp:1
+[ 1058439ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://qc2.prologicfirst.in/Webwish_API/api/Notifications/Load_Notifications:1
+[ 1058444ms] [LOG] UserSecurity VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 1058446ms] [LOG] Time 13:59:12 GMT+0530 (India Standard Time) @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 1058515ms] [ERROR] ERROR Error: Uncaught (in promise): Shortcut Executed
+    at ct (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:25611)
+    at ct (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:25154)
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:26452
+    at I.invokeTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16756)
+    at Object.onInvokeTask (https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9:1112892)
+    at I.invokeTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16677)
+    at z.runTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:12122)
+    at v (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:18786)
+    at y.invokeTask [as invoke] (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:17840)
+    at S (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:30420) @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 1058614ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "username"): (More info: https://goo.gl/9p2vKq) %o @ https://qc2.prologicfirst.in/Webwish_APP/login/VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D:1
+[ 1109864ms] [ERROR] Blocked confirm('Are you sure ?') during beforeunload. @ https://qc2.prologicfirst.in/Webwish_APP/login/VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D:1
+[ 1116462ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "username"): (More info: https://goo.gl/9p2vKq) %o @ https://qc2.prologicfirst.in/Webwish_APP/login/VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D:1
+[ 1116926ms] [ERROR] Connecting to 'https://api.ipify.org/?format=json' violates the following Content Security Policy directive: "connect-src 'self' https://qc2.prologicfirst.in". The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[ 1116926ms] [ERROR] Fetch API cannot load https://api.ipify.org/?format=json. Refused to connect because it violates the document's Content Security Policy. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[ 1150112ms] [WARNING] The specified value "2026-11-06 to 2026-11-09" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 1235984ms] [WARNING] The specified value "2026-11-29 to 2026-12-02" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 1292892ms] [WARNING] The specified value "2026-11-09 to 2026-11-11" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 1310564ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/GuestReservation/CreateReservationTemp:1
+[ 1368998ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/GuestReservation/CreateReservation:1
+[ 1393509ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/GuestReservation/CreateReservation:1
+[ 1421086ms] [WARNING] The specified value "2026-12-29 to 2027-01-03" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 1473931ms] [WARNING] The specified value "2026-11-17 to 2026-11-18" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 2066718ms] [WARNING] The specified value "2026-11-17 to 2026-11-18" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 2073067ms] [ERROR] Blocked confirm('Are you sure ?') during beforeunload. @ https://qc2.prologicfirst.in/Webwish_APP/pms/SystemSetup/FDSK_QWGST01:1
+[ 3879909ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://qc2.prologicfirst.in/Webwish_API/api/Notifications/Load_Notifications:1
+[ 3879912ms] [LOG] UserSecurity VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 3879912ms] [LOG] Time 14:46:13 GMT+0530 (India Standard Time) @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 3879967ms] [ERROR] ERROR Error: Uncaught (in promise): Shortcut Executed
+    at ct (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:25611)
+    at ct (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:25154)
+    at https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:26452
+    at I.invokeTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16756)
+    at Object.onInvokeTask (https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9:1112892)
+    at I.invokeTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16677)
+    at z.runTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:12122)
+    at v (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:18786)
+    at y.invokeTask [as invoke] (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:17840)
+    at S (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:30420) @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 3880061ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "username"): (More info: https://goo.gl/9p2vKq) %o @ https://qc2.prologicfirst.in/Webwish_APP/login/VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D:1
+[ 4694838ms] [ERROR] Connecting to 'https://api.ipify.org/?format=json' violates the following Content Security Policy directive: "connect-src 'self' https://qc2.prologicfirst.in". The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[ 4694839ms] [ERROR] Fetch API cannot load https://api.ipify.org/?format=json. Refused to connect because it violates the document's Content Security Policy. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[ 4717694ms] [WARNING] The specified value "2026-11-12 to 2026-11-13" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 4868281ms] [LOG] {code: 99, description: Stay Details, account_Id: 202611111502220520} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 4888265ms] [LOG] {code: 99, description: Stay Details, account_Id: 202611111502220520} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 4961672ms] [LOG] {code: 99, description: Stay Details, account_Id: 202611111502220520} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 5139080ms] [WARNING] The specified value "2026-11-16 to 2026-11-18" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 5199721ms] [WARNING] The specified value "2026-11-16 to 2026-11-18" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 5209606ms] [LOG] {code: 99, description: Stay Details, account_Id: 20261111150819086} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 6191923ms] [WARNING] The specified value "2026-11-13 to 2026-11-14" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 7561898ms] [WARNING] The specified value "2026-11-22 to 2026-11-23" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 7692388ms] [WARNING] The specified value "2026-11-22 to 2026-11-23" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 7772976ms] [WARNING] The specified value "2026-11-12 to 2026-11-13" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 7784200ms] [LOG] {code: 99, description: Stay Details, account_Id: 202611111551120576} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 8038652ms] [WARNING] The specified value "2026-11-25 to 2026-11-26" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 8392096ms] [WARNING] The specified value "2026-11-24 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 8740156ms] [WARNING] The specified value "2026-11-22 to 2026-11-23" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 8794334ms] [LOG] visit data {noofVisit: 1, roomNights: 1, mostVisitedProp: BDAR, mostVisitedPropDesc: DEMO HOTEL, lastStayArr: 2026-11-17} @ https://qc2.prologicfirst.in/Webwish_APP/858.d13aef033368dc78.js:1
+[ 8971250ms] [WARNING] The specified value "2026-11-06 to 2026-11-08" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 9320539ms] [WARNING] The specified value "2026-11-18 to 2026-11-19" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 9340068ms] [LOG] {AR_ID: TRA1024, MKTS: LFIT, GUTS: , BSRC: AGO, DMCD: } @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[ 9556236ms] [WARNING] The specified value "2026-11-23 to 2026-11-24" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 9669815ms] [WARNING] The specified value "2026-11-25 to 2026-11-26" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 9963074ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[ 9994574ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10034179ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10095151ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10119546ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10143921ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10168313ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10216376ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10240751ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10265115ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10292555ms] [WARNING] The specified value "2026-11-26 to 2026-11-27" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10432945ms] [WARNING] The specified value "2026-11-06 to 2026-11-08" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10510143ms] [WARNING] The specified value "2026-11-06 to 2026-11-08" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[10605690ms] [LOG] {is_success: true, data: , message: } @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[10645864ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/ReservationCheckin/Checkin_MultiReservations:1
+[10821429ms] [LOG] {is_success: true, data: , message: } @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[10832630ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/ReservationCheckin/Checkin_MultiReservations:1
+[10924835ms] [LOG] {code: 98, description: Guest Details, account_Id: 106564261106} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[10925021ms] [LOG] {data: d, dropdown: Array(0), middleVisible: false, screenMode: 1, localUserRights: Object} @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[10968139ms] [LOG] {is_success: true, data: , message: } @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:1
+[14814146ms] [WARNING] The specified value "2026-11-27 to 2026-11-28" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.0a94c1a39f3c4637.js:9
+[16297124ms] [ERROR] Failed to load resource: net::ERR_TIMED_OUT @ https://qc2.prologicfirst.in/Webwish_API/api/Notifications/Load_Notifications:1
+[69251913ms] [ERROR] Blocked confirm('Are you sure ?') during beforeunload. @ https://qc2.prologicfirst.in/Webwish_APP/pms/SystemSetup/FDSK_QWGST01:1

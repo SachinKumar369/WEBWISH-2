@@ -1,0 +1,138 @@
+- generic [ref=e2]:
+  - generic: Please wait!We are processing your request
+  - generic [ref=e59]:
+    - generic [ref=e60]:
+      - banner [ref=e61]:
+        - generic [ref=e63]:
+          - generic [ref=e64]:
+            - link [ref=e66] [cursor=pointer]:
+              - /url: javascript:void(0);
+            - generic [ref=e70]:
+              - textbox "Search..." [ref=e71]: 󰅀
+              - generic [ref=e72]: 󰍉
+          - heading "DEMO HOTEL" [level=5] [ref=e74]
+          - generic [ref=e75]:
+            - button "󰅒" [ref=e77] [cursor=pointer]
+            - button "" [ref=e80] [cursor=pointer]
+            - button "" [ref=e83] [cursor=pointer]
+            - button " 3" [ref=e86] [cursor=pointer]:
+              - generic "Change Shift" [ref=e87]: 
+              - generic [ref=e88]: "3"
+            - generic [ref=e89]:
+              - button "" [ref=e90] [cursor=pointer]:
+                - generic "Notifications" [ref=e91]: 
+              - text:  
+            - generic [ref=e92]:
+              - button [ref=e93] [cursor=pointer]:
+                - img "Header Avatar" [ref=e95]
+              - text: 󰀉  󰀉 󰻨 󰀋 󰀋 󰍃
+            - button [ref=e97] [cursor=pointer]:
+              - img "Header Avatar" [ref=e99]
+            - generic:
+              - alert [ref=e100]:
+                - generic [ref=e102]:
+                  - text: Currently you are working in shift#
+                  - generic [ref=e103]: "3"
+                  - text: If that is not your shift, Please
+                  - link "Change Your Shift" [ref=e104] [cursor=pointer]:
+                    - /url: javascript:void(0);
+              - alert [ref=e105]:
+                - generic [ref=e106]:
+                  - generic [ref=e107]: 
+                  - text: Night audit has been initialized but not completed.
+      - generic [ref=e108]:
+        - text: 
+        - region "scrollable content" [ref=e115]:
+          - list [ref=e117]:
+            - listitem
+            - listitem [ref=e118]:
+              - link "" [ref=e120] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem [ref=e122]:
+              - link "" [ref=e124] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem [ref=e126]:
+              - link "" [ref=e128] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem [ref=e130]:
+              - link "󰃢" [ref=e132] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem [ref=e134]:
+              - link "" [ref=e135] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem [ref=e137]:
+              - link "" [ref=e139] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem [ref=e141]:
+              - link "" [ref=e143] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem [ref=e145]:
+              - link "" [ref=e147] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem [ref=e149]:
+              - link "" [ref=e151] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem [ref=e153]:
+              - link "" [ref=e155] [cursor=pointer]:
+                - /url: javascript:void(0);
+            - listitem
+            - listitem: 
+            - listitem: 
+            - listitem [ref=e157]:
+              - link "" [ref=e159] [cursor=pointer]:
+                - /url: javascript:void(0);
+      - generic [ref=e162]:
+        - generic [ref=e165]:
+          - generic [ref=e166]:
+            - heading "Welcome! Sachin Kumar." [level=2] [ref=e172]
+            - generic [ref=e176]:
+              - generic [ref=e177]:
+                - generic [ref=e180] [cursor=pointer]:
+                  - generic [ref=e181]:
+                    - paragraph [ref=e183]: Current Occupancy
+                    - heading " + 0 %" [level=5] [ref=e185]:
+                      - generic [ref=e186]: 
+                      - text: + 0 %
+                  - generic [ref=e187]:
+                    - heading "73.04%" [level=4] [ref=e189]
+                    - generic [ref=e190]: 
+                - generic [ref=e195] [cursor=pointer]:
+                  - generic [ref=e196]:
+                    - paragraph [ref=e198]: Expected Arrivals
+                    - heading " -8" [level=5] [ref=e200]:
+                      - generic [ref=e201]: 
+                      - text: "-8"
+                  - generic [ref=e202]:
+                    - heading "2" [level=4] [ref=e204]
+                    - generic [ref=e205]: 󰗔
+                - generic [ref=e210] [cursor=pointer]:
+                  - generic [ref=e211]:
+                    - paragraph [ref=e213]: In-house
+                    - heading " + 0" [level=5] [ref=e215]:
+                      - generic [ref=e216]: 
+                      - text: + 0
+                  - generic [ref=e217]:
+                    - heading "250" [level=4] [ref=e219]
+                    - generic [ref=e220]: 
+                - generic [ref=e225] [cursor=pointer]:
+                  - generic [ref=e226]:
+                    - paragraph [ref=e228]: Expected Departures
+                    - heading " + 36" [level=5] [ref=e230]:
+                      - generic [ref=e231]: 
+                      - text: + 36
+                  - generic [ref=e232]:
+                    - heading "36" [level=4] [ref=e234]
+                    - generic [ref=e235]: 󰗕
+              - generic [ref=e240]:
+                - textbox "search booking/booked thru/function" [ref=e241]:
+                  - /placeholder: Search function/menu/guest/group/room...
+                  - text: 󰅀
+                - button "Search 󱎸" [ref=e242] [cursor=pointer]:
+                  - text: Search
+                  - generic [ref=e243]: 󱎸
+          - text:   󰒊
+        - contentinfo [ref=e247]:
+          - generic [ref=e249]:
+            - 'heading "Property Id: BDAR, User Id: Sachin Kumar, Shift: 3, Business Date: 09/11/2026" [level=6] [ref=e251]'
+            - heading "2026 © Prologic First India Pvt. Ltd." [level=6] [ref=e254]
+    - generic: 󰅒

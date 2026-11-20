@@ -32,6 +32,8 @@ export interface OutOfOrderResult {
   remarks: string;
   success: boolean;
   message?: string;
+  /** P-OOO periods the room already had (ISO YYYY-MM-DD, To = exclusive night); released before the new one is set. */
+  existingPeriods?: { from: string; to: string }[];
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -793,23 +795,38 @@ export class HousekeepingOperationsPage extends BasePage {
     // Step 2: Click "Set Permanent Out of Order"
     await this.clickSetPermanentOoo();
 
-    // Step 3: Header Remarks + Apply (Apply copies only the Remarks into the rows)
+    // Step 3: If the room already has a P-OOO (row with disabled dates), release it first, then reopen
+    // the dialog. WebWish rejects a new P-OOO that overlaps an existing one ("Room X has overlapping dates").
+    // The released periods are reported so specs can work out the availability change.
+    const existingPeriods = await this.getExistingOooPeriods();
+    if (existingPeriods.length > 0) {
+      logger.info(`Room ${roomNumber} already has P-OOO ${JSON.stringify(existingPeriods)}; releasing it first`);
+      const release = await this.releaseExistingOooRows();
+      if (!release.success) {
+        return { roomNumber, roomType: '', sellingStatus: 'PO', hkStatus: '', dateFrom, dateTo, remarks, existingPeriods, ...release };
+      }
+      await this.clickRoom(roomNumber);
+      await this.clickSetPermanentOoo();
+    }
+
+    // Step 4: Header Remarks + Apply (Apply copies only the Remarks into the rows)
     await this.setHeaderRemarks(remarks);
     await this.clickOooApply();
 
-    // Step 4: Row dates are typed per row
-    await this.setOooRowDates(0, dateFrom, dateTo);
+    // Step 5: Row dates are typed per row, on the new (editable) row
+    const newRowIndex = await this.getNewOooRowIndex();
+    await this.setOooRowDates(newRowIndex, dateFrom, dateTo);
 
-    // Step 5: Check the room checkbox
-    await this.checkOooRoomRow(0);
+    // Step 6: Check the room checkbox
+    await this.checkOooRoomRow(newRowIndex);
 
-    // Step 6: Click Save Selected Rooms
+    // Step 7: Click Save Selected Rooms
     await this.clickSaveSelectedRooms();
 
-    // Step 7: Handle success message
+    // Step 8: Handle success message
     const result = await this.handleSweetAlert();
 
-    // Step 8: Close the OOO dialog
+    // Step 9: Close the OOO dialog
     await this.closeOooDialog();
 
     const oooResult: OutOfOrderResult = {
@@ -822,6 +839,7 @@ export class HousekeepingOperationsPage extends BasePage {
       remarks,
       success: result.success,
       message: result.message,
+      existingPeriods,
     };
 
     logger.info(`Room ${roomNumber} OOO result: ${JSON.stringify(oooResult)}`);
@@ -833,15 +851,67 @@ export class HousekeepingOperationsPage extends BasePage {
   // ──────────────────────────────────────────────────────────────
 
   /**
+   * Indexes of the OOO dialog rows that are EXISTING P-OOO records. The dialog lists each existing
+   * P-OOO of the ticked room with its Date From / Date To inputs disabled (class `backdisabled`),
+   * plus one editable row for a new P-OOO (verified 2026-11-10).
+   */
+  async getExistingOooRowIndexes(): Promise<number[]> {
+    return this.oooRows.evaluateAll(rows => rows
+      .map((r, i) => (r.querySelector('td:nth-child(6) input[type="text"][disabled]') ? i : -1))
+      .filter(i => i >= 0));
+  }
+
+  /** From/To (ISO, from the hidden flatpickr inputs) of the existing P-OOO rows in the OOO dialog. */
+  async getExistingOooPeriods(): Promise<{ from: string; to: string }[]> {
+    const periods: { from: string; to: string }[] = [];
+    for (const index of await this.getExistingOooRowIndexes()) {
+      const row = this.oooRows.nth(index);
+      periods.push({
+        from: await row.locator('td:nth-child(6) input[type="hidden"]').inputValue(),
+        to: await row.locator('td:nth-child(7) input[type="hidden"]').inputValue(),
+      });
+    }
+    return periods;
+  }
+
+  /** Index of the editable (new P-OOO) row in the OOO dialog. */
+  async getNewOooRowIndex(): Promise<number> {
+    const existing = await this.getExistingOooRowIndexes();
+    const count = await this.oooRows.count();
+    const index = Array.from({ length: count }, (_, i) => i).find(i => !existing.includes(i));
+    if (index === undefined) throw new Error('OOO dialog has no editable row for a new Permanent Out of Order');
+    return index;
+  }
+
+  /**
+   * In the open OOO dialog: tick every existing P-OOO row, Release Selected Rooms, handle the
+   * SweetAlert and close the dialog.
+   */
+  private async releaseExistingOooRows(): Promise<{ success: boolean; message: string }> {
+    const existing = await this.getExistingOooRowIndexes();
+    if (existing.length === 0) {
+      await this.closeOooDialog();
+      return { success: false, message: 'Room has no existing Permanent Out of Order to release' };
+    }
+    for (const index of existing) {
+      await this.checkOooRoomRow(index);
+    }
+    await this.clickReleaseSelectedRooms();
+    const result = await this.handleSweetAlert();
+    await this.closeOooDialog();
+    logger.info(`Released ${existing.length} existing P-OOO row(s): success=${result.success}`);
+    return result;
+  }
+
+  /**
    * Release a room from Permanent Out of Order status.
    * Flow:
-   * 1. Click room card
-   * 2. Click "Set Permanent Out of Order" button
-   * 3. Click Apply to populate the table
-   * 4. Check the room checkbox
-   * 5. Click "Release Selected Rooms"
-   * 6. Handle SweetAlert success
-   * 7. Close the dialog
+   * 1. Tick the room in the list
+   * 2. Click "Set Permanent Out of Order" (the dialog lists the room's existing P-OOO rows)
+   * 3. Tick every existing P-OOO row
+   * 4. Click "Release Selected Rooms"
+   * 5. Handle SweetAlert success
+   * 6. Close the dialog
    *
    * @param roomNumber - Room number to release from OOO
    * @returns Success status and message
@@ -849,26 +919,14 @@ export class HousekeepingOperationsPage extends BasePage {
   async releaseRoomFromPermanentOoo(roomNumber: string): Promise<{ success: boolean; message: string }> {
     logger.info(`Releasing room ${roomNumber} from Permanent Out of Order`);
 
-    // Step 1: Click on the room
+    // Step 1: Tick the room in the list
     await this.clickRoom(roomNumber);
 
     // Step 2: Click "Set Permanent Out of Order" (this opens the dialog which shows OOO rooms)
     await this.clickSetPermanentOoo();
 
-    // Step 3: Click Apply to populate the table with OOO room data
-    //await this.clickOooApply();
-
-    // Step 4: Check the first room checkbox in the table
-    await this.checkOooRoomRow(0);
-
-    // Step 5: Click "Release Selected Rooms"
-    await this.clickReleaseSelectedRooms();
-
-    // Step 6: Handle SweetAlert success/confirmation
-    const result = await this.handleSweetAlert();
-
-    // Step 7: Close the OOO dialog
-    await this.closeOooDialog();
+    // Steps 3-6: Release the existing P-OOO rows
+    const result = await this.releaseExistingOooRows();
 
     logger.info(`Room ${roomNumber} release result: success=${result.success}, message=${result.message}`);
     return result;

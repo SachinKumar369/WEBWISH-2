@@ -182,6 +182,8 @@ export class GroupBlockRoomingListPage extends BasePage {
   private readonly newGroupButton: Locator;
   private readonly gridRefreshButton: Locator;
   private readonly gridSearchInput: Locator;
+  private readonly listViewRadio: Locator;
+  private readonly listViewToggle: Locator;
   private readonly gridRows: Locator;
 
   /* ── New Group dialog ── */
@@ -249,6 +251,9 @@ export class GroupBlockRoomingListPage extends BasePage {
     this.newGroupButton = this.page.locator('button.app-toolbar__btn[title="New Group"]:visible').first();
     this.gridRefreshButton = this.page.locator('button.app-toolbar__btn[title="Refresh"]:visible').first();
     this.gridSearchInput = this.page.locator('input.search').first();
+    // View switch next to "Total: n": radio #CRD (cards) / #LST (list), each clicked through its label
+    this.listViewRadio = this.page.locator('radio-button-list input#LST');
+    this.listViewToggle = this.page.locator('radio-button-list label[for="LST"]');
     this.gridRows = this.page.locator('app-data-grid .dg-row');
 
     // New Group dialog
@@ -393,7 +398,20 @@ export class GroupBlockRoomingListPage extends BasePage {
     await this.elementActions.click(this.page.locator('#page-topbar').getByText('Group Management', { exact: true }).first(), 'Group Management menu item');
     await this.page.waitForURL(/\/FDSK_QWGRP01(\?|$)/, { timeout: 60000 });
     await this.gridSearchInput.waitFor({ state: 'visible', timeout: 30000 });
+    await this.ensureListView();
     logger.info('✅ Group Management loaded');
+  }
+
+  /**
+   * Group Management can open in CARD view (seen on WEBMI, 2026-11-10), where there is no `app-data-grid` and none of
+   * the `[data-col-field]` cells this page object reads. Switch to the list view when it is not selected.
+   */
+  private async ensureListView(): Promise<void> {
+    if (!(await this.listViewToggle.isVisible().catch(() => false))) return;
+    if (await this.listViewRadio.isChecked().catch(() => false)) return;
+    await this.elementActions.click(this.listViewToggle, 'List view');
+    await this.page.locator('app-data-grid').first().waitFor({ state: 'visible', timeout: 30000 });
+    logger.info('Group Management switched to list view');
   }
 
   /**
@@ -409,10 +427,21 @@ export class GroupBlockRoomingListPage extends BasePage {
   /** Search the Group Management grid for `text` (group name or id) and return the matching row. */
   private async searchGroup(text: string): Promise<Locator> {
     const row = this.gridRows.filter({ hasText: text }).first();
-    await this.gridSearchInput.fill('');
-    await this.gridSearchInput.pressSequentially(text, { delay: 20 });
-    await this.gridSearchInput.press('Enter');
-    await row.waitFor({ state: 'visible', timeout: 30000 });
+    const search = async () => {
+      await this.ensureListView();
+      await this.gridSearchInput.fill('');
+      await this.gridSearchInput.pressSequentially(text, { delay: 20 });
+      await this.gridSearchInput.press('Enter');
+    };
+    await search();
+    // Right after a save the grid can be back in card view or still hold the list loaded before (WEBMI, 2026-11-11):
+    // reload it and search once more
+    if (!(await row.waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false))) {
+      logger.warn(`Group "${text}" not in the grid yet. Refreshing Group Management and searching again`);
+      await this.refreshGroupGrid().catch(() => {});
+      await search();
+      await row.waitFor({ state: 'visible', timeout: 30000 });
+    }
     return row;
   }
 

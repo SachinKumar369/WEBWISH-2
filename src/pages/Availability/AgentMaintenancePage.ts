@@ -41,7 +41,8 @@ export class AgentMaintenancePage extends BasePage {
 
   /* ── Agent Maintenance grid ── */
   private readonly pageHeading = this.page.getByRole('heading', { name: 'Agent Maintenance' });
-  private readonly newAccountButton = this.page.getByRole('button', { name: 'New Account' });
+  // The page toolbar can render twice (verified on WEBMI 2026-11-11), so take the visible one.
+  private readonly newAccountButton = this.page.locator('button[title="New Account"]:visible').first();
   // The grid search input has a distinctive "search" class. We avoid
   // getByPlaceholder('Search') because the "All" filter dropdown toggle also
   // carries placeholder "Search" and would create a strict-mode ambiguity.

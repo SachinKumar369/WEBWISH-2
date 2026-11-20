@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Playwright + TypeScript UI automation framework for **WebWish**, a hotel Property Management System (PMS) by Prologic First. Tests drive the QC instance at `https://qc2webwish.prologicfirst.in/Webwish_APP/...` (Angular app, ng-select dropdowns, collapsible left sidebar). There is no application source in this repo, only test automation.
+Playwright + TypeScript UI automation framework for **WebWish**, a hotel Property Management System (PMS) by Prologic First. Tests drive the QC instance at `https://qc2.prologicfirst.in/Webwish_APP/...` (Angular app, ng-select dropdowns, collapsible left sidebar). The login URL comes from `BASE_URL` in `config/.env.dev`. The old host `qc2webwish.prologicfirst.in` no longer shows the login form (verified 2026-11-10) but is still the fallback in `src/core/BasePage.ts`, the root `.env` and `playwright.config.ts`, so anything run outside Playwright (e.g. a ts-node script) must set `BASE_URL` itself. There is no application source in this repo, only test automation.
 
 ## Commands
 
@@ -23,7 +23,7 @@ npm run report:allure:serve                  # Allure report from allure-results
 Set in [playwright.config.ts](playwright.config.ts):
 - `HEADED`, `KEEP_BROWSER_OPEN`, `MAXIMIZE_BROWSER` all default to `'true'`. Many specs check `KEEP_BROWSER_OPEN` in `afterEach` and call `page.pause()` / wait, so **headless/CI-style runs need `HEADED=false KEEP_BROWSER_OPEN=false`** or the run will hang.
 - `workers: 1`, test `timeout: 30s`, `actionTimeout: 10s`, `navigationTimeout: 100s`, `expect` timeout 5s. Long flows override with `test.setTimeout(...)`.
-- `globalSetup` ([global-setup.ts](global-setup.ts)) logs in on every run (hardcoded QC URL, user from `test-data/test-data.json`, property index 2) and writes `storageState.json`, which is the default `storageState` for all contexts. In practice, though, the app rejects direct deep links ("Invalid Login Url!"), so **most specs log in themselves** in a fresh context instead of relying on the saved state.
+- `globalSetup` ([global-setup.ts](global-setup.ts)) is **disabled** (commented out in `playwright.config.ts`). It would log in (user from `test-data/test-data.json`, property index 2) and write `storageState.json`, but it hardcodes the old `qc2webwish` host, which no longer shows the login form, so re-enabling it as-is would fail. The app also rejects direct deep links ("Invalid Login Url!"), so **specs log in themselves** in a fresh context instead of relying on a saved state.
 - Reporters: list, HTML (`reports/html-report`), JSON + JUnit (`test-results/`), Allure (`allure-results/`), and [src/listeners/CustomReporter.ts](src/listeners/CustomReporter.ts), which writes `reports/run-summary.{json,md}` (those files change on every run).
 
 ## Architecture

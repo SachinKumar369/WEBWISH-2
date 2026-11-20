@@ -193,9 +193,25 @@ export class InHouseCancelAfterRoomTypeChangePage extends BasePage {
       await this.checkinNextButton.waitFor({ state: 'visible', timeout: 90000 });
     }
 
-    const validate = this.page.waitForResponse(r => r.url().includes(VALIDATE_CHECKIN_API), { timeout: 60000 });
-    await this.elementActions.click(this.checkinNextButton, 'Next (check-in guest details)');
-    await validate;
+    // Next before the guest card has loaded → swal "Please Select atleast 1 guest to checkin." and no request
+    // (seen 2026-11-17 on WEBMI right after booking). Dismiss it and click Next again.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const validate = this.page.waitForResponse(r => r.url().includes(VALIDATE_CHECKIN_API), { timeout: 30000 });
+      await this.elementActions.click(this.checkinNextButton, 'Next (check-in guest details)');
+      const outcome = await Promise.race([
+        validate.then(() => 'validated' as const, () => 'timeout' as const),
+        this.swalPopup.waitFor({ state: 'visible', timeout: 30000 }).then(() => 'swal' as const, () => 'timeout' as const),
+      ]);
+      if (outcome === 'validated') break;
+      if (outcome === 'swal') {
+        // The validate call may still have gone out together with a swal: only retry when the submit button is absent
+        const message = await this.confirmSwal();
+        if (await this.checkinSubmitButton.isVisible().catch(() => false)) break;
+        logger.warn(`Check-in Next (attempt ${attempt}) answered "${message}", retrying`);
+        await this.page.waitForTimeout(2000);
+      }
+      if (attempt === 3) throw new Error('Check-in Next did not reach the room assignment step after 3 attempts');
+    }
     await this.checkinSubmitButton.waitFor({ state: 'visible', timeout: 60000 });
   }
 

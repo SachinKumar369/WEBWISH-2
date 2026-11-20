@@ -1,0 +1,146 @@
+- generic [ref=f1e98]:
+  - generic [ref=f1e99]:
+    - banner [ref=f1e100]:
+      - generic [ref=f1e102]:
+        - generic [ref=f1e103]:
+          - link [ref=f1e105] [cursor=pointer]:
+            - /url: javascript:void(0);
+          - generic [ref=f1e109]:
+            - textbox "Search..." [ref=f1e110]: 󰅀
+            - generic [ref=f1e111]: 󰍉
+        - heading "WEBWISHQCMI" [level=5] [ref=f1e113]
+        - generic [ref=f1e114]:
+          - button "󰅒" [ref=f1e116] [cursor=pointer]
+          - button "" [ref=f1e119] [cursor=pointer]
+          - button "" [ref=f1e122] [cursor=pointer]
+          - button " 1" [ref=f1e125] [cursor=pointer]:
+            - generic "Change Shift" [ref=f1e126]: 
+            - generic [ref=f1e127]: "1"
+          - generic [ref=f1e128]:
+            - button "" [ref=f1e129] [cursor=pointer]:
+              - generic "Notifications" [ref=f1e130]: 
+            - text:  
+          - generic [ref=f1e131]:
+            - button [ref=f1e132] [cursor=pointer]:
+              - img "Header Avatar" [ref=f1e134]
+            - text: 󰀉  󰀉 󰻨 󰀋 󰀋 󰍃
+          - button "" [ref=f1e136] [cursor=pointer]
+          - alert [ref=f1e139]:
+            - generic [ref=f1e141]:
+              - text: Currently you are working in shift#
+              - generic [ref=f1e142]: "1"
+              - text: If that is not your shift, Please
+              - link "Change Your Shift" [ref=f1e143] [cursor=pointer]:
+                - /url: javascript:void(0);
+    - generic [ref=f1e144]:
+      - text: 
+      - region "scrollable content" [ref=f1e151]:
+        - list [ref=f1e153]:
+          - listitem
+          - listitem [ref=f1e154]:
+            - link "" [ref=f1e156] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem [ref=f1e158]:
+            - link "" [ref=f1e160] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem [ref=f1e162]:
+            - link "" [ref=f1e164] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem [ref=f1e166]:
+            - link "󰃢" [ref=f1e168] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem [ref=f1e170]:
+            - link "" [ref=f1e171] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem [ref=f1e173]:
+            - link "" [ref=f1e175] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem [ref=f1e177]:
+            - link "" [ref=f1e179] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem [ref=f1e181]:
+            - link "" [ref=f1e183] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem [ref=f1e185]:
+            - link "" [ref=f1e187] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem [ref=f1e189]:
+            - link "" [ref=f1e191] [cursor=pointer]:
+              - /url: javascript:void(0);
+          - listitem
+          - listitem: 
+          - listitem: 
+          - listitem [ref=f1e193]:
+            - link "" [ref=f1e195] [cursor=pointer]:
+              - /url: javascript:void(0);
+    - generic [ref=f1e198]:
+      - generic [ref=f1e201]:
+        - generic [ref=f1e202]:
+          - heading "Welcome! SACHIN KUMAR." [level=2] [ref=f1e208]
+          - generic [ref=f1e212]:
+            - generic [ref=f1e213]:
+              - generic [ref=f1e216] [cursor=pointer]:
+                - generic [ref=f1e217]:
+                  - paragraph [ref=f1e219]: Current Occupancy
+                  - heading " + 0 %" [level=5] [ref=f1e221]:
+                    - generic [ref=f1e222]: 
+                    - text: + 0 %
+                - generic [ref=f1e223]:
+                  - heading "5.67%" [level=4] [ref=f1e225]
+                  - generic [ref=f1e226]: 
+              - generic [ref=f1e231] [cursor=pointer]:
+                - generic [ref=f1e232]:
+                  - paragraph [ref=f1e234]: Expected Arrivals
+                  - heading " + 4" [level=5] [ref=f1e236]:
+                    - generic [ref=f1e237]: 
+                    - text: + 4
+                - generic [ref=f1e238]:
+                  - heading "5" [level=4] [ref=f1e240]
+                  - generic [ref=f1e241]: 󰗔
+              - generic [ref=f1e246] [cursor=pointer]:
+                - generic [ref=f1e247]:
+                  - paragraph [ref=f1e249]: In-house
+                  - heading " + 0" [level=5] [ref=f1e251]:
+                    - generic [ref=f1e252]: 
+                    - text: + 0
+                - generic [ref=f1e253]:
+                  - heading "30" [level=4] [ref=f1e255]
+                  - generic [ref=f1e256]: 
+              - generic [ref=f1e261] [cursor=pointer]:
+                - generic [ref=f1e262]:
+                  - paragraph [ref=f1e264]: Expected Departures
+                  - heading " + 5" [level=5] [ref=f1e266]:
+                    - generic [ref=f1e267]: 
+                    - text: + 5
+                - generic [ref=f1e268]:
+                  - heading "5" [level=4] [ref=f1e270]
+                  - generic [ref=f1e271]: 󰗕
+            - generic [ref=f1e276]:
+              - textbox "search booking/booked thru/function" [ref=f1e277]:
+                - /placeholder: Search function/menu/guest/group/room...
+                - text: 󰅀
+              - button "Search 󱎸" [ref=f1e278] [cursor=pointer]:
+                - text: Search
+                - generic [ref=f1e279]: 󱎸
+            - generic [ref=f1e284]:
+              - generic [ref=f1e286] [cursor=pointer]:
+                - generic [ref=f1e287]: 
+                - paragraph [ref=f1e289]: Guest Management
+              - generic [ref=f1e291] [cursor=pointer]:
+                - generic [ref=f1e292]: 
+                - paragraph [ref=f1e294]: Cashiering
+              - generic [ref=f1e296] [cursor=pointer]:
+                - generic [ref=f1e297]: 
+                - paragraph [ref=f1e299]: Gst Invoices
+              - generic [ref=f1e301] [cursor=pointer]:
+                - generic [ref=f1e302]: 
+                - paragraph [ref=f1e304]: Advance Control
+              - generic [ref=f1e306] [cursor=pointer]:
+                - generic [ref=f1e307]: 
+                - paragraph [ref=f1e309]: HouseKeeping Operations
+        - text:   󰒊
+      - contentinfo [ref=f1e310]:
+        - generic [ref=f1e312]:
+          - 'heading "Property Id: WEBMI, User Id: SACHIN KUMAR, Shift: 1, Business Date: 05/11/2026" [level=6] [ref=f1e314]'
+          - heading "2026 © Prologic First India Pvt. Ltd." [level=6] [ref=f1e317]
+  - generic: 󰅒

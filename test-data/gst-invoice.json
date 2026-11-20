@@ -1,0 +1,35 @@
+{
+  "_readme": "GST Invoice test data (tests/GSTInvoice). Login uses loginUserIndex (users.xlsx) and loginPropertyIndex (position on the Select Property page); override with env GST_USER_INDEX / GST_PROPERTY_INDEX. After login the suite reads the property code the app opened (footer 'Property Id') and uses the matching block under 'properties'. To run on another property, add a block for its code with values that exist on that property (room type, AR account and charge code differ per property).",
+  "loginUserIndex": 1,
+  "loginPropertyIndex": 3,
+  "properties": {
+    "WEBMI": {
+      "roomType": "Classic Heritage",
+      "arAccount": "2HUB PRIVATE LIMITED",
+      "billingDetails": {
+        "billingInstructions": "GST invoice automation",
+        "billTo": "Gst Automation Pvt Ltd",
+        "address1": "Main Road",
+        "country": "India",
+        "state": "Haryana",
+        "city": "Sirsa",
+        "zip": "125055",
+        "gstNo": "06AABCU9603R1ZR"
+      },
+      "charge": {
+        "code": "",
+        "amount": 1000,
+        "quantity": 1,
+        "reference": "GST invoice automation",
+        "remarks": "Posted by GST_INV automation"
+      },
+      "settlement": {
+        "reference": "GST settlement automation",
+        "remarks": "Settled by GST_INV automation"
+      },
+      "checkout": {
+        "reference": "GST checkout automation"
+      }
+    }
+  }
+}

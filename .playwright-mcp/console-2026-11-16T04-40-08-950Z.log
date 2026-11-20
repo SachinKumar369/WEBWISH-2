@@ -1,0 +1,65 @@
+[    3019ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "username"): (More info: https://goo.gl/9p2vKq) %o @ https://qc2.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D:1
+[   30233ms] [ERROR] Connecting to 'https://api.ipify.org/?format=json' violates the following Content Security Policy directive: "connect-src 'self' https://qc2.prologicfirst.in". The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[   30233ms] [ERROR] Fetch API cannot load https://api.ipify.org/?format=json. Refused to connect because it violates the document's Content Security Policy. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[   30240ms] [ERROR] Running the JavaScript URL violates the following Content Security Policy directive 'script-src 'self' 'unsafe-eval''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/select-property:1
+[   47381ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/Settings/Get_GridSettings:1
+[  113439ms] [WARNING] The specified value "2026-11-05 to 2026-11-06" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[  479996ms] [WARNING] The specified value "2026-11-20 to 2026-11-21" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[  737466ms] [WARNING] The specified value "2026-11-20 to 2026-11-21" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[  815531ms] [WARNING] The specified value "2026-11-22 to 2026-11-25" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[  847707ms] [WARNING] The specified value "2026-11-26 to 2026-11-28" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[  881638ms] [WARNING] The specified value "2026-11-29 to 2026-11-30" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[  915896ms] [WARNING] The specified value "2026-11-28 to 2026-11-29" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[  993675ms] [WARNING] The specified value "2026-11-02 to 2026-11-03" does not conform to the required format, "yyyy-MM-dd". @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[ 1170079ms] [LOG] {code: 98, description: Guest Details, account_Id: 101882261120} @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1170288ms] [LOG] {data: d, dropdown: Array(0), middleVisible: false, screenMode: 1, localUserRights: Object} @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1196555ms] [LOG] {code: 99, description: Stay Details, account_Id: 101882261120} @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1215040ms] [LOG] {code: 99, description: Stay Details, account_Id: 101882261120} @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1227029ms] [LOG] {code: 99, description: Stay Details, account_Id: 101882261120} @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1245219ms] [LOG] {code: 99, description: Stay Details, account_Id: 101882261120} @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1307583ms] [ERROR] ERROR RangeError: Invalid time value
+    at Date.toISOString (<anonymous>)
+    at Ee.onChange_Arrival (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1:1717354)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1:1727836
+    at cD (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:1142365)
+    at Le (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:1142542)
+    at HTMLElement.<anonymous> (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:1264028)
+    at I.invokeTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16756)
+    at Object.onInvokeTask (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:1112892)
+    at I.invokeTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:16677)
+    at z.runTask (https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1:12122) @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[ 1327881ms] [LOG] {code: 99, description: Stay Details, account_Id: 101882261120} @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1340082ms] [LOG] {code: 99, description: Stay Details, account_Id: 101882261120} @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1377895ms] [LOG] {code: 99, description: Stay Details, account_Id: 101882261120} @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1380745ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/GuestReservation/ValidateRateAvailability:1
+[ 1384099ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/GuestReservationSectional/Update_GuestStayDetails:1
+[ 1716234ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/Settings/Get_GridSettings:1
+[ 1716694ms] [ERROR] ERROR TypeError: Cannot read properties of undefined (reading 'reserve_Status')
+    at wi.setting_ParametersAfter_BookingLoad (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1:2325875)
+    at https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1:2304064
+    at Object.next (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1:2054844)
+    at I.next (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:788509)
+    at M._next (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:788193)
+    at M.next (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:787888)
+    at m.onFinalize (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:793440)
+    at m.unsubscribe (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:798568)
+    at m._complete (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:798374)
+    at m.complete (https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9:788065) @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:9
+[ 1717176ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/Settings/Get_GridSettings:1
+[ 1874612ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/Settings/Get_GridSettings:1
+[ 1916869ms] [LOG] {is_success: true, data: , message: } @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 1961322ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/Settings/Get_GridSettings:1
+[ 2677183ms] [ERROR] Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ https://qc2.prologicfirst.in/Webwish_API/api/Notifications/Load_Notifications:1
+[ 3714521ms] [ERROR] Blocked confirm('Are you sure ?') during beforeunload. @ https://qc2.prologicfirst.in/Webwish_APP/pms/SystemSetup/FDSK_QWGST01/DE/101887261126:1
+[ 3716275ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "username"): (More info: https://goo.gl/9p2vKq) %o @ https://qc2.prologicfirst.in/Webwish_APP/login/VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D:1
+[ 3726378ms] [ERROR] Blocked confirm('Are you sure ?') during beforeunload. @ https://qc2.prologicfirst.in/Webwish_APP/pms/dashboard:1
+[ 3741042ms] [ERROR] Running the JavaScript URL violates the following Content Security Policy directive 'script-src 'self' 'unsafe-eval''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/pms/dashboard:1
+[ 3741135ms] [LOG] loginService z6cQJcxmrEbhhFXqdoj64Q%3D%3D @ https://qc2.prologicfirst.in/Webwish_APP/main.6e1c9005619d2802.js:1
+[ 3741252ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "username"): (More info: https://goo.gl/9p2vKq) %o @ https://qc2.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D:1
+[ 3745104ms] [ERROR] Blocked confirm('Are you sure ?') during beforeunload. @ https://qc2.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D:1
+[ 3745296ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "username"): (More info: https://goo.gl/9p2vKq) %o @ https://qc2.prologicfirst.in/Webwish_APP/login/VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D:1
+[ 3816617ms] [ERROR] Connecting to 'https://api.ipify.org/?format=json' violates the following Content Security Policy directive: "connect-src 'self' https://qc2.prologicfirst.in". The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[ 3816617ms] [ERROR] Fetch API cannot load https://api.ipify.org/?format=json. Refused to connect because it violates the document's Content Security Policy. @ https://qc2.prologicfirst.in/Webwish_APP/polyfills.ad4bdea60f64b0c1.js:1
+[ 3816622ms] [ERROR] Running the JavaScript URL violates the following Content Security Policy directive 'script-src 'self' 'unsafe-eval''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked. @ https://qc2.prologicfirst.in/Webwish_APP/select-property:1
+[ 3830625ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://qc2.prologicfirst.in/Webwish_API/api/Settings/Get_GridSettings:1
+[ 3833716ms] [ERROR] Blocked confirm('Are you sure ?') during beforeunload. @ https://qc2.prologicfirst.in/Webwish_APP/pms/SystemSetup/FDSK_QWGST01:1

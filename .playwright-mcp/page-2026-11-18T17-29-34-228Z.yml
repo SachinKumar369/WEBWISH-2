@@ -1,0 +1,482 @@
+- generic [ref=e1]:
+  - generic [ref=e59]:
+    - generic [ref=e60]:
+      - banner [ref=e61]:
+        - generic [ref=e63]:
+          - generic [ref=e64]:
+            - link [ref=e66] [cursor=pointer]:
+              - /url: javascript:void(0);
+            - generic [ref=e70]:
+              - textbox [ref=e1704]:
+                - /placeholder: Search...
+                - text: 󰅀
+              - generic [ref=e72]: 󰍉
+          - heading [level=5] [ref=e1705]: DEMO HOTEL
+          - generic [ref=e75]:
+            - button [ref=e1706] [cursor=pointer]:
+              - generic [ref=e78]: 󰅒
+            - button [ref=e1707] [cursor=pointer]:
+              - generic [ref=e81]: 
+            - button [ref=e1708] [cursor=pointer]:
+              - generic [ref=e84]: 
+            - button [ref=e1709] [cursor=pointer]:
+              - generic [ref=e1710]: 
+              - generic [ref=e88]: "3"
+            - generic [ref=e89]:
+              - button [ref=e1711] [cursor=pointer]:
+                - generic [ref=e1712]: 
+              - text:  
+            - generic [ref=e92]:
+              - button [ref=e1713] [cursor=pointer]
+              - text: 󰀉  󰀉 󰻨 󰀋 󰀋 󰍃
+            - button [ref=e1715] [cursor=pointer]
+      - generic [ref=e108]:
+        - text: 
+        - region [ref=e1717]:
+          - list [ref=e117]:
+            - listitem [ref=e118]:
+              - link [ref=e1718] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e121]: 
+            - listitem [ref=e122]:
+              - link [ref=e1719] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e125]: 
+            - listitem [ref=e126]:
+              - link [ref=e1720] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e129]: 
+            - listitem [ref=e130]:
+              - link [ref=e1721] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e133]: 󰃢
+            - listitem [ref=e134]:
+              - link [ref=e1722] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e136]: 
+            - listitem [ref=e137]:
+              - link [ref=e1723] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e140]: 
+            - listitem [ref=e141]:
+              - link [ref=e1724] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e144]: 
+            - listitem [ref=e145]:
+              - link [ref=e1725] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e148]: 
+            - listitem [ref=e149]:
+              - link [ref=e1726] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e152]: 
+            - listitem [ref=e153]:
+              - link [ref=e1727] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e156]: 
+            - text:  
+            - listitem [ref=e157]:
+              - link [ref=e1728] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e160]: 
+      - generic [ref=e162]:
+        - generic [ref=e257]:
+          - generic [ref=e258]:
+            - generic [ref=e261]:
+              - heading [level=3] [ref=e1729]: Group Management
+              - toolbar [ref=e1730]:
+                - button [ref=e1731] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e271]: 󰐕
+                  - generic [ref=e272]: New Group
+                - button [ref=e1732] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e275]: 󰈲
+                - button [ref=e1733] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e279]: 󰑐
+                - button [ref=e1734] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e283]: 󰋖
+                - button [ref=e1735] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e287]: 󰥦
+            - generic [ref=e289]:
+              - region [ref=e1736]:
+                - list [ref=e1737]:
+                  - listitem [ref=e296]:
+                    - button [ref=e1738] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e298]: 󰍉
+                      - generic [ref=e299]: Search:Current
+                  - listitem [ref=e300]:
+                    - button [ref=e1739] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e302]: 
+                      - generic [ref=e303]: Status:Reserved
+                - generic [ref=e304]: Use arrow keys to move between filters, Delete to remove.
+                - generic [ref=e305]: "Filters added: Search: Current, Status: Reserved. 2 filters applied."
+              - generic [ref=e307]:
+                - generic [ref=e310]:
+                  - textbox [ref=e1740]:
+                    - /placeholder: Search
+                  - generic [ref=e312]: 󰍉
+                  - button [ref=e1741] [cursor=pointer]:
+                    - text: All
+                    - generic [ref=e315]: 󰅀
+                - list [ref=e1742]:
+                  - listitem [ref=e1743]:
+                    - button [ref=e1744] [cursor=pointer]:
+                      - generic [ref=e325]: Confirmed
+                  - listitem [ref=e1745]:
+                    - button [ref=e1746] [cursor=pointer]:
+                      - generic [ref=e329]: Inhouse
+                  - listitem [ref=e1747]:
+                    - button [ref=e1748] [cursor=pointer]:
+                      - generic [ref=e333]: Checked-out
+                  - listitem [ref=e1749]:
+                    - button [ref=e1750] [cursor=pointer]:
+                      - generic [ref=e337]: Cancelled
+                  - listitem [ref=e1751]:
+                    - button [ref=e1752] [cursor=pointer]:
+                      - generic [ref=e341]: No Show
+                - generic [ref=e343]:
+                  - button [disabled]: "Total: 69"
+                  - generic [ref=e346]:
+                    - generic [ref=e347]:
+                      - radio
+                      - generic [ref=e348] [cursor=pointer]: 
+                    - generic [ref=e351]:
+                      - radio [checked]
+                      - generic [ref=e352] [cursor=pointer]: 
+          - generic [ref=e360]:
+            - generic [ref=e362]:
+              - generic [ref=e363]:
+                - generic [ref=e364] [cursor=pointer]: Id
+                - generic [ref=e368] [cursor=pointer]: Group Name
+                - generic [ref=e372] [cursor=pointer]: Arrival
+                - generic [ref=e376] [cursor=pointer]: Departure
+                - generic [ref=e380] [cursor=pointer]: Reserve Status
+                - generic [ref=e384] [cursor=pointer]: Travel Agent
+                - generic [ref=e388] [cursor=pointer]: Corporate
+                - generic [ref=e392] [cursor=pointer]: Total Blocked
+                - generic [ref=e396] [cursor=pointer]: Total Pickup
+                - generic [ref=e400] [cursor=pointer]: Yet To Pickup
+              - generic [ref=e405] [cursor=pointer]
+            - generic [ref=e407]:
+              - generic [ref=e408]:
+                - generic [ref=e409]: "200920261223"
+                - generic [ref=e415]: KALBA Sports Club
+                - generic [ref=e421]: 23/12/2026
+                - generic [ref=e427]: 24/12/2026
+                - generic [ref=e433]: CF
+                - generic [ref=e444]: Kalba Football Club Co. LLC SP (GRP)
+                - generic [ref=e450]: "17"
+                - generic [ref=e456]: "0"
+                - generic [ref=e462]: "17"
+                - button [ref=e1771] [cursor=pointer]:
+                  - generic [ref=e472]: 
+              - generic [ref=e473]:
+                - generic [ref=e474]: "200921261228"
+                - generic [ref=e480]: KALBA Sports Club
+                - generic [ref=e486]: 28/12/2026
+                - generic [ref=e492]: 29/12/2026
+                - generic [ref=e498]: CF
+                - generic [ref=e509]: Kalba Football Club Co. LLC SP (GRP)
+                - generic [ref=e515]: "17"
+                - generic [ref=e521]: "0"
+                - generic [ref=e527]: "17"
+                - button [ref=e1780] [cursor=pointer]:
+                  - generic [ref=e537]: 
+              - generic [ref=e538]:
+                - generic [ref=e539]: "201022261109"
+                - generic [ref=e545]: RZ-group
+                - generic [ref=e551]: 09/11/2026
+                - generic [ref=e557]: 14/11/2026
+                - generic [ref=e563]: NB
+                - generic [ref=e579]: "0"
+                - generic [ref=e585]: "0"
+                - generic [ref=e591]: "0"
+                - button [ref=e1788] [cursor=pointer]:
+                  - generic [ref=e601]: 
+              - generic [ref=e602]:
+                - generic [ref=e603]: "201024261109"
+                - generic [ref=e609]: plz dont do anything
+                - generic [ref=e615]: 09/11/2026
+                - generic [ref=e621]: 16/11/2026
+                - generic [ref=e627]: CF
+                - generic [ref=e643]: "28"
+                - generic [ref=e649]: "14"
+                - generic [ref=e655]: "14"
+                - button [ref=e1796] [cursor=pointer]:
+                  - generic [ref=e665]: 
+              - generic [ref=e666]:
+                - generic [ref=e667]: "200928270122"
+                - generic [ref=e673]: FMAC - TAEKWANDO
+                - generic [ref=e679]: 20/01/2027
+                - generic [ref=e685]: 02/02/2027
+                - generic [ref=e691]: CF
+                - generic [ref=e702]: Fujairah Martial Arts Club (GRP)
+                - generic [ref=e708]: "1622"
+                - generic [ref=e714]: "0"
+                - generic [ref=e720]: "1622"
+                - button [ref=e1805] [cursor=pointer]:
+                  - generic [ref=e730]: 
+              - generic [ref=e731]:
+                - generic [ref=e732]: "200931261204"
+                - generic [ref=e738]: CPO - Arbian Horse Championshi
+                - generic [ref=e744]: 04/12/2026
+                - generic [ref=e750]: 06/12/2026
+                - generic [ref=e756]: CF
+                - generic [ref=e767]: Crown Prince Office - CPO Fujairah (GRP)
+                - generic [ref=e773]: "160"
+                - generic [ref=e779]: "0"
+                - generic [ref=e785]: "160"
+                - button [ref=e1814] [cursor=pointer]:
+                  - generic [ref=e795]: 
+              - generic [ref=e796]:
+                - generic [ref=e797]: "200973270102"
+                - generic [ref=e803]: KALBA SC
+                - generic [ref=e809]: 02/01/2027
+                - generic [ref=e815]: 03/01/2027
+                - generic [ref=e821]: CF
+                - generic [ref=e832]: Kalba Football Club Co. LLC SP (GRP)
+                - generic [ref=e838]: "17"
+                - generic [ref=e844]: "0"
+                - generic [ref=e850]: "17"
+                - button [ref=e1823] [cursor=pointer]:
+                  - generic [ref=e860]: 
+              - generic [ref=e861]:
+                - generic [ref=e862]: "200974270106"
+                - generic [ref=e868]: KALBA SC
+                - generic [ref=e874]: 06/01/2027
+                - generic [ref=e880]: 07/01/2027
+                - generic [ref=e886]: CF
+                - generic [ref=e897]: Kalba Football Club Co. LLC SP (GRP)
+                - generic [ref=e903]: "17"
+                - generic [ref=e909]: "0"
+                - generic [ref=e915]: "17"
+                - button [ref=e1832] [cursor=pointer]:
+                  - generic [ref=e925]: 
+              - generic [ref=e926]:
+                - generic [ref=e927]: "200975270121"
+                - generic [ref=e933]: KALBA SC
+                - generic [ref=e939]: 21/01/2027
+                - generic [ref=e945]: 22/01/2027
+                - generic [ref=e951]: CF
+                - generic [ref=e962]: Kalba Football Club Co. LLC SP (GRP)
+                - generic [ref=e968]: "17"
+                - generic [ref=e974]: "0"
+                - generic [ref=e980]: "17"
+                - button [ref=e1841] [cursor=pointer]:
+                  - generic [ref=e990]: 
+              - generic [ref=e991]:
+                - generic [ref=e992]: "201019261109"
+                - generic [ref=e998]: k-202
+                - generic [ref=e1004]: 09/11/2026
+                - generic [ref=e1010]: 12/11/2026
+                - generic [ref=e1016]: NB
+                - generic [ref=e1032]: "0"
+                - generic [ref=e1038]: "0"
+                - generic [ref=e1044]: "0"
+                - button [ref=e1849] [cursor=pointer]:
+                  - generic [ref=e1054]: 
+              - generic [ref=e1055]:
+                - generic [ref=e1056]: "201021261109"
+                - generic [ref=e1062]: khkh
+                - generic [ref=e1068]: 09/11/2026
+                - generic [ref=e1074]: 13/11/2026
+                - generic [ref=e1080]: CF
+                - generic [ref=e1096]: "8"
+                - generic [ref=e1102]: "0"
+                - generic [ref=e1108]: "8"
+                - button [ref=e1857] [cursor=pointer]:
+                  - generic [ref=e1118]: 
+              - generic [ref=e1119]:
+                - generic [ref=e1120]: "200922261120"
+                - generic [ref=e1126]: Khorfakkan Sports Club
+                - generic [ref=e1132]: 20/11/2026
+                - generic [ref=e1138]: 21/11/2026
+                - generic [ref=e1144]: CF
+                - generic [ref=e1155]: Khorfakkhan Sports Club (GRP)
+                - generic [ref=e1161]: "25"
+                - generic [ref=e1167]: "0"
+                - generic [ref=e1173]: "25"
+                - button [ref=e1866] [cursor=pointer]:
+                  - generic [ref=e1183]: 
+              - generic [ref=e1184]:
+                - generic [ref=e1185]: "200923261212"
+                - generic [ref=e1191]: Khorfakkan Sports Club
+                - generic [ref=e1197]: 12/12/2026
+                - generic [ref=e1203]: 13/12/2026
+                - generic [ref=e1209]: CF
+                - generic [ref=e1220]: Khorfakkhan Sports Club (GRP)
+                - generic [ref=e1226]: "22"
+                - generic [ref=e1232]: "0"
+                - generic [ref=e1238]: "22"
+                - button [ref=e1875] [cursor=pointer]:
+                  - generic [ref=e1248]: 
+              - generic [ref=e1249]:
+                - generic [ref=e1250]: "200924261228"
+                - generic [ref=e1256]: Khorfakkan Sports Club
+                - generic [ref=e1262]: 28/12/2026
+                - generic [ref=e1268]: 29/12/2026
+                - generic [ref=e1274]: CF
+                - generic [ref=e1285]: Khorfakkhan Sports Club (GRP)
+                - generic [ref=e1291]: "22"
+                - generic [ref=e1297]: "0"
+                - generic [ref=e1303]: "22"
+                - button [ref=e1884] [cursor=pointer]:
+                  - generic [ref=e1313]: 
+              - generic [ref=e1314]:
+                - generic [ref=e1315]: "200925261212"
+                - generic [ref=e1321]: AJMAN SPORTS CLUB
+                - generic [ref=e1327]: 12/12/2026
+                - generic [ref=e1333]: 13/12/2026
+                - generic [ref=e1339]: CF
+                - generic [ref=e1350]: Ajman Sports Club (GRP)
+                - generic [ref=e1356]: "33"
+                - generic [ref=e1362]: "0"
+                - generic [ref=e1368]: "33"
+                - button [ref=e1893] [cursor=pointer]:
+                  - generic [ref=e1378]: 
+              - generic [ref=e1379]:
+                - generic [ref=e1380]: "200986261108"
+                - generic [ref=e1386]: ramavatar
+                - generic [ref=e1392]: 11/11/2026
+                - generic [ref=e1398]: 12/11/2026
+                - generic [ref=e1404]: CF
+                - generic [ref=e1420]: "0"
+                - generic [ref=e1426]: "0"
+                - generic [ref=e1432]: "0"
+                - button [ref=e1901] [cursor=pointer]:
+                  - generic [ref=e1442]: 
+              - generic [ref=e1443]:
+                - generic [ref=e1444]: "200956261114"
+                - generic [ref=e1450]: KALBA Sports Club
+                - generic [ref=e1456]: 14/11/2026
+                - generic [ref=e1462]: 15/11/2026
+                - generic [ref=e1468]: CF
+                - generic [ref=e1479]: Kalba Football Club Co. LLC SP (GRP)
+                - generic [ref=e1485]: "17"
+                - generic [ref=e1491]: "0"
+                - generic [ref=e1497]: "17"
+                - button [ref=e1910] [cursor=pointer]:
+                  - generic [ref=e1507]: 
+              - generic [ref=e1508]:
+                - generic [ref=e1509]: "200957261114"
+                - generic [ref=e1515]: SHABAB AL AHLI SC
+                - generic [ref=e1521]: 14/11/2026
+                - generic [ref=e1527]: 15/11/2026
+                - generic [ref=e1533]: CF
+                - generic [ref=e1544]: Shabab Al Ahli Club (GRP)
+                - generic [ref=e1550]: "27"
+                - generic [ref=e1556]: "0"
+                - generic [ref=e1562]: "27"
+                - button [ref=e1919] [cursor=pointer]:
+                  - generic [ref=e1572]: 
+              - generic [ref=e1573]:
+                - generic [ref=e1574]: "200958261112"
+                - generic [ref=e1580]: FNH - Gulf Theater Festival
+                - generic [ref=e1586]: 12/11/2026
+                - generic [ref=e1592]: 21/11/2026
+                - generic [ref=e1598]: CF
+                - generic [ref=e1609]: Fujairah National Hotel - GRP
+                - generic [ref=e1615]: "270"
+                - generic [ref=e1621]: "0"
+                - generic [ref=e1627]: "270"
+                - button [ref=e1928] [cursor=pointer]:
+                  - generic [ref=e1637]: 
+              - generic [ref=e1638]:
+                - generic [ref=e1639]: "200959261127"
+                - generic [ref=e1645]: Sharjah Equestrian & Racing Club
+                - generic [ref=e1651]: 19/11/2026
+                - generic [ref=e1657]: 22/11/2026
+                - generic [ref=e1663]: CF
+                - generic [ref=e1674]: Sharjah Equestrian & Racing Club (GRPS)
+                - generic [ref=e1680]: "90"
+                - generic [ref=e1686]: "0"
+                - generic [ref=e1692]: "90"
+                - button [ref=e1937] [cursor=pointer]:
+                  - generic [ref=e1702]: 
+        - contentinfo [ref=e247]:
+          - generic [ref=e249]:
+            - heading [level=6] [ref=e1938]: "Property Id: BDAR, User Id: Sachin Kumar, Shift: 3, Business Date: 09/11/2026"
+            - heading [level=6] [ref=e1939]: 2026 © Prologic First India Pvt. Ltd.
+    - generic [ref=e255]: 󰅒
+  - dialog [ref=e1941]:
+    - document:
+      - generic [ref=e1944]:
+        - heading "󰧮 Group Management" [level=4] [ref=e1946]:
+          - generic [ref=e1947]: 󰧮
+          - text: Group Management
+        - generic [ref=e1951]:
+          - generic [ref=e1955]:
+            - generic [ref=e1956]:
+              - generic [ref=e1957]: Group Name*
+              - textbox [active] [ref=e1960]
+            - generic [ref=e1961]:
+              - generic [ref=e1962]: Arrival/Departure*
+              - textbox "Select Date Range" [ref=e1965]
+            - generic [ref=e1966]:
+              - generic [ref=e1967]: Release Block On*
+              - textbox "Select" [ref=e1970]
+            - generic [ref=e1971]:
+              - generic [ref=e1972]: Rate Code*
+              - combobox "Select option..." [ref=e1975] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e1979]: 
+            - generic [ref=e1981]:
+              - generic [ref=e1982]: Market Segment*
+              - combobox "Select option..." [ref=e1985] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e1989]: 
+            - generic [ref=e1991]:
+              - generic [ref=e1992]: Business Source*
+              - combobox "Select option..." [ref=e1995] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e1999]: 
+            - generic [ref=e2001]:
+              - generic [ref=e2002]: Domicile Code*
+              - combobox "Select option..." [ref=e2005] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e2009]: 
+            - generic [ref=e2011]:
+              - generic [ref=e2012]: Currency*
+              - combobox "Select option..." [ref=e2015] [cursor=pointer]:
+                - generic [ref=e2017]:
+                  - generic "Local Currency" [ref=e2018]
+                  - generic "AED" [ref=e2019]
+                - generic [aria-hidden] [ref=e2021]: 
+            - generic [ref=e2023]:
+              - generic [ref=e2024]: Group Class*
+              - combobox "Select option..." [ref=e2027] [cursor=pointer]:
+                - generic [ref=e2029]:
+                  - generic "Regular Guest" [ref=e2030]
+                  - generic "REG" [ref=e2031]
+                - generic [aria-hidden] [ref=e2033]: 
+            - generic [ref=e2035]:
+              - generic [ref=e2036]: Meeting Type
+              - combobox "Select option..." [ref=e2039] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e2043]: 
+            - generic [ref=e2045]:
+              - generic [ref=e2046]: Group Type
+              - combobox "Select option..." [ref=e2049] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e2053]: 
+            - generic [ref=e2055]:
+              - generic [ref=e2056]: Payment Method*
+              - combobox "Select option..." [ref=e2059] [cursor=pointer]:
+                - generic [ref=e2061]:
+                  - generic "CASH" [ref=e2062]
+                  - generic "CASH" [ref=e2063]
+                - generic [aria-hidden] [ref=e2065]: 
+            - generic [ref=e2067]:
+              - generic [ref=e2068]: Contact Number
+              - textbox [ref=e2071]
+            - generic [ref=e2072]:
+              - generic [ref=e2073]: Email Id
+              - generic [ref=e2076]:
+                - textbox "example@gmail.com" [ref=e2077]
+                - generic [ref=e2078]: 
+            - generic [ref=e2079]:
+              - generic [ref=e2080]: External Reference
+              - textbox [ref=e2083]
+            - generic [ref=e2085]:
+              - generic [ref=e2086]: Booked Thru
+              - generic [ref=e2089]:
+                - generic [ref=e2090]:
+                  - text: "--Select--"
+                  - generic [ref=e2091] [cursor=pointer]: 󰍝
+                - text:   
+          - generic [ref=e2096]:
+            - button "No-Block" [ref=e2097] [cursor=pointer]
+            - button "Close" [ref=e2098] [cursor=pointer]

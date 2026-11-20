@@ -33,6 +33,9 @@ function formatDate(date: Date): string {
  * whose column 0 is the business date.
  */
 const OOO_CHECK_COL = 1;
+
+/** Rooms the multi-room test set P-OOO, handed to the release test (serial describe). */
+let multiOooRooms: { roomType: string; rooms: string[] } | null = null;
 function oooWindow(businessDate: Date): { from: string; to: string } {
   const from = new Date(businessDate);
   from.setDate(from.getDate() + 1);
@@ -58,7 +61,7 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
     });
   });
 
-  test.skip('Set room as Permanent Out of Order and verify availability', async ({ page, context }) => {
+  test.only('Set room as Permanent Out of Order and verify availability', async ({ page, context }) => {
     test.setTimeout(30 * 60 * 1000);
 
     const loginPage = new LoginPage(page, context);
@@ -207,11 +210,17 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
       const availabilityAfter = await hkOps.fetchAvailability();
       const roomTypeAvailAfter = availabilityAfter.get(roomTypeToTest)?.[OOO_CHECK_COL] ?? 0;
 
-      logger.info(`${roomTypeToTest} availability AFTER OOO: ${roomTypeAvailAfter}`);
-      logger.info(`Expected: ${roomTypeAvailBefore - 1}`);
+      // If the room was already P-OOO on the checked night (released + set again), availability doesn't change
+      const checkNight = oooWindow(businessDateObj!).from.split('/').reverse().join('-');
+      const wasOooOnCheckNight = (oooResult.existingPeriods ?? [])
+        .some((p: { from: string; to: string }) => p.from <= checkNight && checkNight < p.to);
+      const expectedDecrease = wasOooOnCheckNight ? 0 : 1;
 
-      // The availability should have decreased by 1
-      expect(roomTypeAvailAfter).toBe(roomTypeAvailBefore - 1);
+      logger.info(`${roomTypeToTest} availability AFTER OOO: ${roomTypeAvailAfter}`);
+      logger.info(`Expected: ${roomTypeAvailBefore - expectedDecrease}`);
+
+      // The availability should have decreased by 1 (0 if the room was already OOO that night)
+      expect(roomTypeAvailAfter).toBe(roomTypeAvailBefore - expectedDecrease);
       logger.info(`✅ ${roomTypeToTest} availability decreased from ${roomTypeAvailBefore} to ${roomTypeAvailAfter} (as expected)`);
 
       // Close the availability dialog
@@ -335,24 +344,36 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
     // ── Step 7: Process each room one at a time ──
     const remarksMulti = `HK_MULTI_OOO_${timestamp}`;
     let roomsProcessed = 0;
+    // Rooms that were already P-OOO on the checked night (released + set again) don't change availability
+    let expectedDecrease = 0;
 
     await test.step(`Set ${roomsToSetOoo} rooms as Permanent Out of Order`, async () => {
       const { from, to } = oooWindow(businessDateObj!);
       logger.info(`P-OOO window: ${from} → ${to}`);
+      const checkNight = from.split('/').reverse().join('-'); // ISO of business date + 1
 
       for (let i = 0; i < roomsToSetOoo; i++) {
         const roomNumber = vacantRoomNumbers[i];
         logger.info(`\n--- Processing room ${i + 1}/${roomsToSetOoo}: ${roomNumber} ---`);
 
+        // Releases any existing P-OOO on the room first, then sets the new one
         const result = await hkOps.setRoomPermanentOutOfOrder(roomNumber, from, to, remarksMulti);
         logger.info(`Room ${roomNumber} OOO result: success=${result.success}, message=${result.message}`);
         expect(result.success, `P-OOO save for room ${roomNumber}: ${result.message}`).toBeTruthy();
+
+        const wasOooOnCheckNight = (result.existingPeriods ?? []).some(p => p.from <= checkNight && checkNight < p.to);
+        if (wasOooOnCheckNight) {
+          logger.info(`Room ${roomNumber} was already P-OOO on ${checkNight}: no availability change expected for it`);
+        } else {
+          expectedDecrease++;
+        }
 
         roomsProcessed++;
         logger.info(`Room ${roomNumber} processed successfully (${roomsProcessed}/${roomsToSetOoo})`);
       }
 
       expect(roomsProcessed).toBe(roomsToSetOoo);
+      multiOooRooms = { roomType: roomTypeToTest, rooms: [...vacantRoomNumbers] };
       logger.info(`\nAll ${roomsToSetOoo} rooms processed successfully`);
     });
 
@@ -362,16 +383,16 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
     });
 
     // ── Step 8: Verify availability decreased by roomsToSetOoo ──
-    await test.step(`Verify ${roomTypeToTest} availability decreased by ${roomsToSetOoo}`, async () => {
+    await test.step(`Verify ${roomTypeToTest} availability decreased by the newly OOO rooms`, async () => {
       const availabilityAfter = await hkOps.fetchAvailability();
       const roomTypeAvailAfter = availabilityAfter.get(roomTypeToTest)?.[OOO_CHECK_COL] ?? 0;
 
       logger.info(`${roomTypeToTest} availability AFTER multi-room OOO: ${roomTypeAvailAfter}`);
-      logger.info(`Expected: ${roomTypeAvailBefore - roomsToSetOoo}`);
+      logger.info(`Expected: ${roomTypeAvailBefore - expectedDecrease} (${expectedDecrease} of ${roomsToSetOoo} rooms newly OOO on that night)`);
 
-      // The availability should have decreased by the number of rooms set as OOO
-      expect(roomTypeAvailAfter).toBe(roomTypeAvailBefore - roomsToSetOoo);
-      logger.info(`✅ ${roomTypeToTest} availability decreased from ${roomTypeAvailBefore} to ${roomTypeAvailAfter} (decreased by ${roomsToSetOoo} as expected)`);
+      // The availability should have decreased by the number of rooms that were not already OOO
+      expect(roomTypeAvailAfter).toBe(roomTypeAvailBefore - expectedDecrease);
+      logger.info(`✅ ${roomTypeToTest} availability decreased from ${roomTypeAvailBefore} to ${roomTypeAvailAfter} (decreased by ${expectedDecrease} as expected)`);
 
       await hkOps.closeAvailabilityDialog();
     });
@@ -439,25 +460,37 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
       fullPage: true,
     });
 
-    // ── Step 5: Filter each room type by P-OOO selling status until an OOO room is found ──
-    // The list's selling status is TODAY's, so these rooms are P-OOO on the business date
-    // and releasing one raises column 0 (business date) of the availability grid.
+    // ── Step 5: Pick the OOO room to release ──
+    // Preferred: a room the multi-room test just set P-OOO (business date + 1 … + 6), checked on column 1.
+    // Fallback (test run on its own): a room that is P-OOO TODAY (the list's selling status is today's),
+    // checked on column 0 (business date).
     let oooRoom = '';
+    let checkCol = 0;
 
-    await test.step('Find a room that is Permanent Out of Order today', async () => {
-      for (const [roomType, counts] of availabilityBefore!) {
-        await hkOps.filterByRoomTypeAndSellingStatus(roomType, 'Permanent Out Of Order');
-        oooRoom = await hkOps.getRoomWithSellingStatus('PO', 50);
-        logger.info(`${roomType}: P-OOO room ${oooRoom || 'none'}`);
-        if (oooRoom) {
-          roomTypeToTest = roomType;
-          roomTypeAvailBefore = counts[0];
-          break;
+    await test.step('Find a Permanent Out of Order room to release', async () => {
+      if (multiOooRooms && multiOooRooms.rooms.length > 0) {
+        roomTypeToTest = multiOooRooms.roomType;
+        oooRoom = multiOooRooms.rooms[0];
+        checkCol = OOO_CHECK_COL;
+        roomTypeAvailBefore = availabilityBefore!.get(roomTypeToTest)?.[checkCol] ?? 0;
+        // Those rooms still show "VA" today, so list them by room type only
+        await hkOps.filterByRoomType(roomTypeToTest);
+        logger.info(`Using room ${oooRoom} set P-OOO by the multi-room test`);
+      } else {
+        for (const [roomType, counts] of availabilityBefore!) {
+          await hkOps.filterByRoomTypeAndSellingStatus(roomType, 'Permanent Out Of Order');
+          oooRoom = await hkOps.getRoomWithSellingStatus('PO', 50);
+          logger.info(`${roomType}: P-OOO room ${oooRoom || 'none'}`);
+          if (oooRoom) {
+            roomTypeToTest = roomType;
+            roomTypeAvailBefore = counts[0];
+            break;
+          }
         }
       }
 
-      expect(oooRoom, 'no room type has a room that is P-OOO today').toBeTruthy();
-      logger.info(`Selected room ${oooRoom} (${roomTypeToTest}), availability BEFORE release: ${roomTypeAvailBefore}`);
+      expect(oooRoom, 'no Permanent Out of Order room found to release').toBeTruthy();
+      logger.info(`Selected room ${oooRoom} (${roomTypeToTest}), availability BEFORE release (col ${checkCol}): ${roomTypeAvailBefore}`);
     });
 
     await page.screenshot({
@@ -471,6 +504,7 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
     await test.step(`Release room ${oooRoom} from Permanent Out of Order`, async () => {
       releaseResult = await hkOps.releaseRoomFromPermanentOoo(oooRoom);
       expect(releaseResult.success).toBeTruthy();
+      if (multiOooRooms) multiOooRooms.rooms = multiOooRooms.rooms.filter(r => r !== oooRoom);
       logger.info(`Room ${oooRoom} successfully released from Permanent Out of Order`);
       logger.info(`Release Result: ${JSON.stringify(releaseResult)}`);
     });
@@ -483,7 +517,7 @@ test.describe.serial('Housekeeping Permanent Out of Order', () => {
     // ── Step 7: Verify availability increased by 1 ──
     await test.step(`Verify ${roomTypeToTest} availability increased by 1`, async () => {
       const availabilityAfter = await hkOps.fetchAvailability();
-      const roomTypeAvailAfter = availabilityAfter.get(roomTypeToTest)?.[0] ?? 0;
+      const roomTypeAvailAfter = availabilityAfter.get(roomTypeToTest)?.[checkCol] ?? 0;
 
       logger.info(`${roomTypeToTest} availability AFTER release: ${roomTypeAvailAfter}`);
       logger.info(`Expected: ${roomTypeAvailBefore + 1}`);

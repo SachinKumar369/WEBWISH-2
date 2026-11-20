@@ -1,0 +1,212 @@
+- generic [ref=e1]:
+  - generic [ref=e59]:
+    - generic [ref=e60]:
+      - banner [ref=e61]:
+        - generic [ref=e63]:
+          - generic [ref=e64]:
+            - link [ref=e66] [cursor=pointer]:
+              - /url: javascript:void(0);
+            - generic [ref=e70]:
+              - textbox [ref=e1704]:
+                - /placeholder: Search...
+                - text: 󰅀
+              - generic [ref=e72]: 󰍉
+          - heading [level=5] [ref=e1705]: DEMO HOTEL
+          - generic [ref=e75]:
+            - button [ref=e1706] [cursor=pointer]:
+              - generic [ref=e78]: 󰅒
+            - button [ref=e1707] [cursor=pointer]:
+              - generic [ref=e81]: 
+            - button [ref=e1708] [cursor=pointer]:
+              - generic [ref=e84]: 
+            - button [ref=e1709] [cursor=pointer]:
+              - generic [ref=e1710]: 
+              - generic [ref=e88]: "3"
+            - generic [ref=e89]:
+              - button [ref=e1711] [cursor=pointer]:
+                - generic [ref=e1712]: 
+              - text:  
+            - generic [ref=e92]:
+              - button [ref=e1713] [cursor=pointer]
+              - text: 󰀉  󰀉 󰻨 󰀋 󰀋 󰍃
+            - button [ref=e1715] [cursor=pointer]
+      - generic [ref=e108]:
+        - text: 
+        - region [ref=e1717]:
+          - list [ref=e117]:
+            - listitem [ref=e118]:
+              - link [ref=e1718] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e121]: 
+            - listitem [ref=e122]:
+              - link [ref=e1719] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e125]: 
+            - listitem [ref=e126]:
+              - link [ref=e1720] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e129]: 
+            - listitem [ref=e130]:
+              - link [ref=e1721] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e133]: 󰃢
+            - listitem [ref=e134]:
+              - link [ref=e1722] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e136]: 
+            - listitem [ref=e137]:
+              - link [ref=e1723] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e140]: 
+            - listitem [ref=e141]:
+              - link [ref=e1724] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e144]: 
+            - listitem [ref=e145]:
+              - link [ref=e1725] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e148]: 
+            - listitem [ref=e149]:
+              - link [ref=e1726] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e152]: 
+            - listitem [ref=e153]:
+              - link [ref=e1727] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e156]: 
+            - text:  
+            - listitem [ref=e157]:
+              - link [ref=e1728] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e160]: 
+      - generic [ref=e162]:
+        - generic [ref=e257]:
+          - generic [ref=e261]:
+            - heading [level=3] [ref=e2272]: Group Details
+            - toolbar [ref=e2273]:
+              - button [ref=e2274] [cursor=pointer]:
+                - generic [ref=e2104]: Sections
+              - button [ref=e2275] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e2108]: 󱎸
+              - button [ref=e2276] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e279]: 󰑐
+              - button [ref=e2277] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e2113]: 󰋚
+              - button [ref=e2278] [cursor=pointer]:
+                - generic [ref=e2118]: More
+          - generic [ref=e2123]:
+            - generic [ref=e2125]:
+              - generic [ref=e2129]:
+                - generic [ref=e2131]:
+                  - heading [level=5] [ref=e2279]: Group Details - 201028270705
+                  - generic [ref=e2138]:
+                    - generic [ref=e2139]: "10149205"
+                    - generic [ref=e2140]: NO BLOCK
+                    - button [ref=e2280] [cursor=pointer]:
+                      - generic [ref=e2143]: 󰏫
+                - generic [ref=e2146]:
+                  - generic [ref=e2147]:
+                    - generic [ref=e2150]:
+                      - generic [ref=e2151]: Group Name
+                      - heading [level=6] [ref=e2281]: QAGRP-A 1811
+                    - generic [ref=e2155]:
+                      - generic [ref=e2156]: Arrival/Departure
+                      - heading [level=6] [ref=e2282]: 05/07/2027 to 08/07/2027
+                    - generic [ref=e2160]:
+                      - generic [ref=e2161]: Release Block On
+                      - heading [level=6] [ref=e2283]: 01/07/2027
+                    - generic [ref=e2165]:
+                      - generic [ref=e2166]: Rate
+                      - heading [level=6] [ref=e2284]: BRRO
+                    - generic [ref=e2168]: Contact Number
+                    - generic [ref=e2172]: Email Id
+                    - generic [ref=e2178]:
+                      - generic [ref=e2179]: Business Source
+                      - heading [level=6] [ref=e2285]: IBE
+                    - generic [ref=e2183]:
+                      - generic [ref=e2184]: Market Segment
+                      - heading [level=6] [ref=e2286]: COGP
+                    - generic [ref=e2188]:
+                      - generic [ref=e2189]: Domicile
+                      - heading [level=6] [ref=e2287]: IN
+                    - generic [ref=e2193]:
+                      - generic [ref=e2194]: Group Class
+                      - heading [level=6] [ref=e2288]: REG
+                    - generic [ref=e2198]:
+                      - generic [ref=e2199]: Currency
+                      - heading [level=6] [ref=e2289]: AED
+                    - generic [ref=e2201]: Booked Thru
+                  - tablist [ref=e2208]:
+                    - tab [ref=e2290]:
+                      - button [ref=e2291] [cursor=pointer]:
+                        - generic [ref=e2212]:
+                          - generic [ref=e2213]: Additional Services (0)
+                          - generic [ref=e2214]: + Add Services
+              - generic [ref=e2220]:
+                - heading [level=5] [ref=e2292]: Group Block
+                - generic [ref=e2227]:
+                  - button [ref=e2293] [cursor=pointer]:
+                    - generic [ref=e2230]: 󰐗
+                  - button [ref=e2294] [cursor=pointer]:
+                    - generic [ref=e2234]: 󰑐
+            - generic [ref=e2241]:
+              - generic [ref=e2243]:
+                - heading [level=5] [ref=e2295]: Bill Summary
+                - generic [ref=e2245]: Apply Discounts
+              - generic [ref=e2248]:
+                - generic [ref=e2251]:
+                  - checkbox [ref=e2296] [cursor=pointer]
+                  - generic [ref=e2253] [cursor=pointer]: Include Member Postings
+                - generic [ref=e2254]:
+                  - heading [level=6] [ref=e2297]: Due Amount
+                  - heading [level=5] [ref=e2298]: "0.00"
+              - generic [ref=e2259]:
+                - generic [ref=e2260]:
+                  - heading [level=6] [ref=e2299]: Total
+                  - heading [level=5] [ref=e2300]: "0.00"
+                - generic [ref=e2264]:
+                  - heading [level=6] [ref=e2301]: Payment
+                  - heading [level=5] [ref=e2302]: "0.00"
+                - generic [ref=e2268]:
+                  - heading [level=6] [ref=e2303]: Due Amount
+                  - heading [level=5] [ref=e2304]: "0.00"
+        - contentinfo [ref=e247]:
+          - generic [ref=e249]:
+            - heading [level=6] [ref=e1938]: "Property Id: BDAR, User Id: Sachin Kumar, Shift: 3, Business Date: 09/11/2026"
+            - heading [level=6] [ref=e1939]: 2026 © Prologic First India Pvt. Ltd.
+    - generic [ref=e255]: 󰅒
+  - dialog [ref=e2306]:
+    - document:
+      - generic [ref=e2309]:
+        - heading "󰧮 Group Block" [level=4] [ref=e2311]:
+          - generic [ref=e2312]: 󰧮
+          - text: Group Block
+        - generic [ref=e2316]:
+          - generic [ref=e2317]:
+            - generic [ref=e2318]:
+              - heading "Group Information - 201028270705" [level=5] [ref=e2325]
+              - generic [ref=e2326]:
+                - generic [ref=e2329]:
+                  - generic [ref=e2330]: Group Name
+                  - heading "QAGRP-A 1811" [level=6] [ref=e2331]
+                - generic [ref=e2334]:
+                  - generic [ref=e2335]: Arrival/Departure
+                  - heading "05/07/2027 to 08/07/2027" [level=6] [ref=e2336]
+            - heading "Group Block" [level=5] [ref=e2342]
+            - generic [ref=e2343]:
+              - generic [ref=e2344]:
+                - generic [ref=e2345]: Room Type*
+                - combobox "Select option..." [active] [ref=e2348] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e2352]: 
+              - generic [ref=e2355]:
+                - generic [ref=e2356]:
+                  - generic [ref=e2357]: No of Rooms
+                  - spinbutton [ref=e2360]: "1"
+                - generic [ref=e2361]:
+                  - generic [ref=e2362]: Adult
+                  - spinbutton [ref=e2365]: "1"
+                - button "Generate dates" [ref=e2368] [cursor=pointer]
+          - generic [ref=e2373]:
+            - button "Save" [ref=e2374] [cursor=pointer]
+            - button "Save & Add New" [ref=e2375] [cursor=pointer]
+            - button "Close" [ref=e2376] [cursor=pointer]

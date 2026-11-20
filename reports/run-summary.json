@@ -1,15 +1,15 @@
 {
-  "timestamp": "2026-11-09T13:36:07.110Z",
-  "runStatus": "interrupted",
-  "totalDurationMs": 3606086,
-  "totalTests": 3,
-  "passed": 2,
-  "failed": 1,
+  "timestamp": "2026-11-20T13:27:21.363Z",
+  "runStatus": "passed",
+  "totalDurationMs": 205335,
+  "totalTests": 16,
+  "passed": 16,
+  "failed": 0,
   "skipped": 0,
   "timedOut": 0,
   "interrupted": 0,
   "retriedPassed": 0,
-  "passRate": 66.67,
+  "passRate": 100,
   "environment": "dev",
   "browser": "mixed",
   "reports": {
@@ -18,62 +18,183 @@
     "junit": "test-results/junit.xml",
     "json": "test-results/test-results.json"
   },
-  "failedTests": [
-    {
-      "title": "FOS_CASHIER_ACCCODE_002: print code and print seq no pairs",
-      "fullTitle": " > chromium > FrontOfficeSetup\\cashiering-parameters\\account-code-print-pairs.spec.ts > FrontOffice Setup - Cashiering Parameters - Account Code Print Pairs > FOS_CASHIER_ACCCODE_002: print code and print seq no pairs",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\FrontOfficeSetup\\cashiering-parameters\\account-code-print-pairs.spec.ts",
-      "project": "chromium",
-      "status": "failed",
-      "expectedStatus": "passed",
-      "durationMs": 81016,
-      "retry": 0,
-      "error": "Error: page.goto: net::ERR_INTERNET_DISCONNECTED at https://qc2.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D\nCall log:\n\u001b[2m  - navigating to \"https://qc2.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D\", waiting until \"domcontentloaded\"\u001b[22m\n",
-      "attachments": [
-        "E:\\Automation Project\\WebWish 2\\test-results\\FrontOfficeSetup-cashierin-5c72e-code-and-print-seq-no-pairs-chromium\\test-failed-2.png",
-        "E:\\Automation Project\\WebWish 2\\test-results\\FrontOfficeSetup-cashierin-5c72e-code-and-print-seq-no-pairs-chromium\\test-failed-1.png",
-        "E:\\Automation Project\\WebWish 2\\test-results\\FrontOfficeSetup-cashierin-5c72e-code-and-print-seq-no-pairs-chromium\\error-context.md"
-      ]
-    }
-  ],
+  "failedTests": [],
   "tests": [
     {
-      "title": "FOS_CASHIER_ACCCODE_001: create and delete account code",
-      "fullTitle": " > chromium > FrontOfficeSetup\\cashiering-parameters\\account-code-create-delete.spec.ts > FrontOffice Setup - Cashiering Parameters - Account Code > FOS_CASHIER_ACCCODE_001: create and delete account code",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\FrontOfficeSetup\\cashiering-parameters\\account-code-create-delete.spec.ts",
+      "title": "GST_INV_001: Login and load the property GST data",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_001: Login and load the property GST data",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
       "project": "chromium",
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 35250,
+      "durationMs": 10120,
       "retry": 0,
       "attachments": []
     },
     {
-      "title": "FOS_CASHIER_ACCCODE_003: delete all account codes containing automation in description",
-      "fullTitle": " > chromium > FrontOfficeSetup\\cashiering-parameters\\account-code-delete-all-automation.spec.ts > FrontOffice Setup - Cashiering Parameters - Account Code Bulk Delete > FOS_CASHIER_ACCCODE_003: delete all account codes containing automation in description",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\FrontOfficeSetup\\cashiering-parameters\\account-code-delete-all-automation.spec.ts",
+      "title": "GST_INV_002: Create a guest reservation with an Ar Id",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_002: Create a guest reservation with an Ar Id",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
       "project": "chromium",
       "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 3485630,
+      "durationMs": 41264,
       "retry": 0,
       "attachments": []
     },
     {
-      "title": "FOS_CASHIER_ACCCODE_002: print code and print seq no pairs",
-      "fullTitle": " > chromium > FrontOfficeSetup\\cashiering-parameters\\account-code-print-pairs.spec.ts > FrontOffice Setup - Cashiering Parameters - Account Code Print Pairs > FOS_CASHIER_ACCCODE_002: print code and print seq no pairs",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\FrontOfficeSetup\\cashiering-parameters\\account-code-print-pairs.spec.ts",
+      "title": "GST_INV_003: Check in the guest",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_003: Check in the guest",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
       "project": "chromium",
-      "status": "failed",
+      "status": "passed",
       "expectedStatus": "passed",
-      "durationMs": 81016,
+      "durationMs": 13960,
       "retry": 0,
-      "error": "Error: page.goto: net::ERR_INTERNET_DISCONNECTED at https://qc2.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D\nCall log:\n\u001b[2m  - navigating to \"https://qc2.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D\", waiting until \"domcontentloaded\"\u001b[22m\n",
-      "attachments": [
-        "E:\\Automation Project\\WebWish 2\\test-results\\FrontOfficeSetup-cashierin-5c72e-code-and-print-seq-no-pairs-chromium\\test-failed-2.png",
-        "E:\\Automation Project\\WebWish 2\\test-results\\FrontOfficeSetup-cashierin-5c72e-code-and-print-seq-no-pairs-chromium\\test-failed-1.png",
-        "E:\\Automation Project\\WebWish 2\\test-results\\FrontOfficeSetup-cashierin-5c72e-code-and-print-seq-no-pairs-chromium\\error-context.md"
-      ]
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_004: Add GST billing details to the reservation",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_004: Add GST billing details to the reservation",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 17294,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_005: View Cashiering and post a charge",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_005: View Cashiering and post a charge",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 6415,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_006: Settle the folio by cash",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_006: Settle the folio by cash",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 3078,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_007: Check out the guest",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_007: Check out the guest",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 15284,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_008: Fetch the invoice number from View all transactions",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_008: Fetch the invoice number from View all transactions",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1746,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_009: Open Accounting → Gst Invoices for the business date",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_009: Open Accounting → Gst Invoices for the business date",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2686,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_010: Generate the e-invoice online",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_010: Generate the e-invoice online",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 19054,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_011: Find the invoice under Generated e-invoices",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_011: Find the invoice under Generated e-invoices",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 3427,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_012: Cancel the generated e-invoice",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_012: Cancel the generated e-invoice",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 8431,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_013: Find the invoice under Cancelled e-invoices",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_013: Find the invoice under Cancelled e-invoices",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 13723,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_014: The cancelled invoice is re-issued under the next number in Non-generated e-invoices",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_014: The cancelled invoice is re-issued under the next number in Non-generated e-invoices",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 10842,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_015: Generate the e-invoice of the re-issued invoice online",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_015: Generate the e-invoice of the re-issued invoice online",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 12785,
+      "retry": 0,
+      "attachments": []
+    },
+    {
+      "title": "GST_INV_016: Find the re-issued invoice under Generated e-invoices",
+      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_016: Find the re-issued invoice under Generated e-invoices",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "project": "chromium",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 8870,
+      "retry": 0,
+      "attachments": []
     }
   ]
 }

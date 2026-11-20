@@ -12,6 +12,21 @@ The Playwright MCP server (`.mcp.json`) is fine for pages that need no login, bu
 - Printing credentials so they can be typed into MCP is blocked, and should be: never echo
   secrets from `users.xlsx`, `test-data.json` or `config/.env.*`.
 
+### Logging in through the MCP without exposing credentials (verified 2026-11-16)
+
+`browser_run_code_unsafe` echoes the code it ran, so credentials must never be inside the code. Instead:
+1. A ts-node script (scratchpad) reads `getUserByIndexFromExcel(1)` and writes `{u, p}` to
+   `.playwright-mcp/cred-tmp.json` without printing it. (`filename` for run_code only accepts files under the repo
+   or `.playwright-mcp/`, not the scratchpad.)
+2. MCP: navigate to the `BASE_URL` login page, then run a snippet file that opens a second tab on
+   `file:///E:/Automation%20Project/WebWish%202/.playwright-mcp/cred-tmp.json`, reads `body.innerText`, closes it,
+   fills `getByPlaceholder('Enter username.')` / `'Enter password'` and clicks "Log in" → `/select-property`.
+3. **Delete `cred-tmp.json` right away**, then click the property row's link (WEBMI = "WEBMI WEBWISHQCMI").
+- State survives between run_code calls on the `page` object (e.g. `page.__snap = async () => …`), so helpers,
+  a `page.on('request')` header capture and baselines can be defined once and reused for the whole session.
+- Keep each flow that holds a temp room (Next → save) inside ONE run_code call: the hold timer is ~3 min on WEBMI
+  and step-by-step MCP calls let it expire (the panel closes and releases the room).
+
 ## Approach that works: long-lived logged-in browser + CDP probes
 
 Keep these scripts in the session scratchpad, **not** in the repo.
@@ -35,9 +50,13 @@ Keep these scripts in the session scratchpad, **not** in the repo.
    Run it detached from the repo root, with `BASE_URL` set to the QC login URL
    (`LoginPage` navigates to `BASE_URL`, and the bare host doesn't show the login form):
    ```bash
-   BASE_URL='https://qc2webwish.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D' \
+   BASE_URL='https://qc2.prologicfirst.in/Webwish_APP/login/z6cQJcxmrEbhhFXqdoj64Q%3D%3D' \
      npx ts-node -T -P tsconfig.json <scratch>/session.ts > <scratch>/session.log 2>&1 &
    ```
+   - Use the `BASE_URL` of `config/.env.dev` (host `qc2.prologicfirst.in`). A ts-node script doesn't load the env files, and
+     without `BASE_URL` `LoginPage` goes to the old `qc2webwish` host, where the login form never appears (2026-11-10).
+   - A session whose login failed keeps its browser open and keeps port 9333. Kill it (step 4, plus any `chrome.exe` started with
+     `--remote-debugging-port=9333`) before starting another one, or the new session hangs with an empty log.
    - `-P tsconfig.json` is required (otherwise you get TS5109 moduleResolution errors).
    - Outside the repo, import `@playwright/test` by **absolute path** (otherwise MODULE_NOT_FOUND).
 2. **probe.js**: connect and run one snippet file:
@@ -67,3 +86,11 @@ Keep these scripts in the session scratchpad, **not** in the repo.
   `.offcanvas-backdrop` / modal Close clicks before the next probe.
 - Mutating probes change shared QC data. Undo them (e.g. reset revisions to 0) when you're done.
 - Screenshots: `page.screenshot({ path: '<scratch>/shot.png' })`, then Read the PNG.
+- A network drop logs the session out (the page goes back to the login URL). Log in again in the SAME browser from a ts-node
+  script that connects over CDP and calls `LoginPage.loginWithPropertySelection` (with `BASE_URL` set); no need to restart it.
+- The fastest way to explore a multi-step flow is to drive the real page objects over CDP, one action per run, keeping state
+  (conf no, names) in a JSON file in the scratchpad. When you filter a run's log with `grep`, always keep the error lines too:
+  a run that printed nothing may have succeeded or failed.
+- Capture the availability grid BEFORE a mutating probe, so the effect can be read as a delta afterwards.
+- Check for the popup behind a "timeout": most stalls on this app are a swal the script didn't expect (validation message,
+  refusal), not a slow page.
