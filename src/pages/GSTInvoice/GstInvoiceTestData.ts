@@ -25,6 +25,24 @@ export interface GstPropertyData {
   settlement: { reference: string; remarks: string };
   /** Reference of the late-checkout postings box on the check-out page (mandatory). */
   checkout: { reference: string };
+  /** Cashiering → Invoice/Credit Voucher: charge line of the invoice to credit in full ('' → the first creditable line). */
+  creditVoucher: { chargeCode: string };
+  /** Group invoice (tests/GSTInvoice/gst-group-invoice.spec.ts). Billing details come from `billingDetails`. */
+  groupInvoice: GstGroupInvoiceData;
+}
+
+/** Group invoice values for one property. */
+export interface GstGroupInvoiceData {
+  /** Room type blocked and picked up with the rooming list (must have availability on the business date). */
+  roomType: string;
+  rooms: number;
+  /** Mandatory New Group dropdowns, by option label (they differ per property). */
+  rateCode: string;
+  marketSegment: string;
+  businessSource: string;
+  domicile: string;
+  /** Charge posted on the group folio. A Room Charge (RMCH) is posted now, not at night audit. */
+  charge: GstChargeData;
 }
 
 /** Shape of `test-data/gst-invoice.json`. */

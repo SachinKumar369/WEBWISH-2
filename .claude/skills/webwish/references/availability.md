@@ -43,6 +43,11 @@ file runs only that test. SU_AVAIL_006 uses the old, unverified revise methods i
 
 ## AVAIL suite: Availablity.xlsx automation (2026-11-03)
 
+> **Missing from the repo (checked 2026-12-15):** `src/pages/AVAIL/` and `tests/AVAIL/` don't exist in the working
+> tree or in git history, and `npm run test:avail` has no files to run. The design notes below describe a suite that
+> was never committed. For AV-00x, reuse `src/pages/Availability/RecreateAvailabilityPage.ts` (grid capture, Recreate)
+> and see [the WEBMI AV-001…004 run](#basic-availability-av-001004-on-webmi-verified-2026-12-15-cdp-probes-cr01).
+
 Standalone suite for the "Availability Test Cases" sheet of `Availablity.xlsx` (root). It does NOT import from
 `src/pages/Availability`. Page objects: `src/pages/AVAIL/` (`AvailabilityGridPage`, `ReservationBookingPage`,
 `ReservationManagePage`, `AvailabilityManagementPage`, `HousekeepingOooPage`, shared `AvailBasePage` + `AvailTypes`).
@@ -82,7 +87,7 @@ Verified on QC2 (`https://qc2.prologicfirst.in/...`, the old `qc2webwish` host r
 - Recreate Availability: System Utilities → Recreate Availability → Play → `SystemUtilities/RecreateAvailability`
   (~25 s) → "Availability has been Recreated.". No channel-allocation option on that screen.
 - HouseKeeping Operations opens in LIST view (`[data-col-field]` cells). P-OOO dialog `app-permanent-out-of-order`:
-  row dates are per row (td 6/7; header Apply copies only Remarks); From must be > business date (error 774), To > From;
+  row dates are per row (td 6/7; header Apply copies only Remarks); From must be > business date (error 774; on BDAR 2026-12-02 From = business date is accepted), To > From;
   a room holding a booking → "Selected Room/Parent Room Already Blocked. (202)". P-OOO From…To removes the room from
   the room type, Total Saleable and Total Available for nights From…To−1. Release → `HouseKeepingPOORelease`.
 - Cancelling one stay takes ~12 s. If clicks suddenly take 4–6 s each, a floating panel is still open and every click
@@ -471,6 +476,43 @@ arrow-key dropdowns) no longer match this build.
 - An open Allotment dialog blocks the header search: `closeAllotments()` before navigating.
 - A 503 from QC during a booking can leave the "Please wait" overlay up although the reservation was created.
 
+### Travel agent allocation on BDAR, TA-001…012 (verified 2026-12-02, Playwright MCP, user CR03)
+
+Business date 16/11/2026, agent created for the run: `TAQ1202` "TA Alloc Test 1202" (id 455556, Main Head TRAVEL AGENT,
+Market Segment FIT). Room type OBC (One Bedroom City, ~30 free), 5–10 Dec 2026. Availability read from the eye/watch widget,
+cross-checked with `Sidebar/Get_AvailabilityDetail` (`room_Type: "OBC"`). All allotment rows were deleted and the test
+reservation 10149440 cancelled at the end; OBC back on its baseline. The agent itself is left on QC.
+
+**BDAR behaves differently from WEBMI (2026-11-11): the allotment does NOT deduct house availability.** Add / update / delete
+never moves the grid, `totalBooked` or `avlWithBooking`; the blocked rooms appear only in `Get_AvailabilityDetail.avlWithTE`
+(TE = allotment pool, e.g. 10 on each allotted night, 0 after delete). Specs written for WEBMI ("grid − Blocked") fail here.
+
+| TC | Result on BDAR |
+|---|---|
+| TA-001 allocate 10 (06/12–08/12) | saved, Usage 10/0/0/10 per night; grid unchanged, TE = 10 |
+| TA-002 10 → 15 / TA-003 15 → 10 | saved (`update_Ind: true`); grid unchanged |
+| TA-004 agent books within allotment (checkbox ticked) | **FAILS**: `CreateReservation` (`allot_Id` TAQ1202, `allot_Type` T) → HTTP 400 "Room Availability Failed. Status = \|1 (254)", for 1 or 2 rooms, 2 nights or the single allotted night. Nothing booked, hold released, grid unchanged |
+| TA-005 booking exceeds allotment (11 > 10, ticked) | **FAILS**: no "Allot from General?" prompt, same 254 |
+| Same booking with the checkbox unticked | saved (10149440, 2 stays), −2 on the stay nights only, `travel_Agent_Id` only |
+| TA-007 extend / TA-008 shorten the agent stay | exact (−1 / +1 per night); "The new agreed rate is zero…" prompt on BOTH extend and shorten |
+| TA-006 cancel the agent reservation (stay by stay) | back to baseline |
+| TA-009 delete allotment | "Data Deleted Successfully."; TE → 0, grid unchanged |
+| TA-010 one date only (07/12–07/12, 5) | TE = 5 on 7 Dec only |
+| TA-011 change dates (delete + add 09–10/12) | old night TE 0, new nights TE 5; dates are disabled on edit |
+| TA-012 below picked up | not reachable (no pick-up possible, see TA-004). Blocked 0 → client swal "Blocked Count must be greater than zero" (no request); Blocked 50 > 30 free → HTTP 400 "Allot block can only be the available value (633)"; second row on overlapping dates → client swal "Date Range is overlapping.!" |
+
+Open question: since the allotment checks house availability (633) but does not deduct it, two agents may each block the
+same free rooms. Not tested (would need a second agent).
+
+UI notes (this build, BDAR): New Account dialog fields are `label-control` + sibling input; Country is a plain text input;
+Main Head / Market Segment are ng-select. After the save swal `app-root` stays aria-hidden (use CSS). Agent card ⋮ → "Open".
+Booked Thru → Agent is an `app-smart-dropdown` (`.sdd-search__input`, options `[role=option]` "name\ncode"); the agent
+checkbox is the `input[type=checkbox]` in the Agent `.col-12` of the bookthru menu. Booking Market Segment options on BDAR are
+names only (e.g. "DIRECT FIT"). Reloading on Guest Management raises a `beforeunload` dialog and lands on New Reservation →
+Stay Details (dates kept). The Quick Access Availability modal has its own Close button: when reading the grid with another
+NGB modal open (e.g. Allotment), close only the modal that contains `.dg-row`, or the other modal is closed instead.
+Scratch MCP scripts used (not committed): `.playwright-mcp/ta-*.js`.
+
 ## Creation path on BDAR: availability check (verified 2026-11-11)
 
 Manual run through the Playwright MCP on QC2 / **BDAR** (login URL `…/login/VbVTQ%2BZtgWSQXorhA7ugdw%3D%3D`, business date
@@ -758,6 +800,341 @@ A build was deployed during a ~15 min QC2 outage: New Group label "Domicile Code
   one line's room count on another line's room type (DSK 4/4 from PRK 4 + DSK 1); auto-created block with a 0-room night
   (Adult 0) → Delete 714.
 
+### Group Management retest, two users (verified 2026-12-01, BDAR, CR03 + CR04, CDP probes)
+
+Business date 16/11/2026, window 4–25 Oct 2027 (back on its baseline at the end; Sep 2027 was busy with another tester's
+bookings, e.g. "AVHold1"). Groups AVG1 201075270905, AVG2 201076271006, AVG3 201077271006 (+ duplicate 201078271006),
+AVG3C 201079271013, AVGD 201080271020 all CANCELLED; AVGB 201081261116 checked out. Deltas via `Get_AvailabilitySummary`
++ `Get_AvailabilityDetail.bookedGrp` + `GetGroupBlock` (`{group_Id, room_Type: ''}`; top-level `block[]`/`summary[]`).
+
+| Scenario | Result |
+|---|---|
+| Block add / raise / one night lowered / pick-up / over-pick-up (7005) / member cancel | exact; pick-up and cancel don't move the grid |
+| Block 200 / −2 / 1.5 / 0 (below picked up) | 866 / 7092 / raw "One or more validation errors occurred." / 7092: no client validation |
+| CR03 + CR04 race for the last RYS (Save clicked in the same ms) | one 200, one 866: no overbooking |
+| Group date extend / earlier arrival / cut into pick-up | new nights 0 rooms / 7669 generic text / 7668 misleading text |
+| Delete block (auto-created DST with 1 room deleted fine) / with pick-up / Cancel Group with block | releases unpicked / panel stays with pick-up / 7628 |
+| Day use group, business-date group, Checkin Group, Process Checkout (refused while a member is CF) | correct; status badge now "IN-HOUSE" |
+| Block → Auto Release (panel ⋮) | swal "Do you want to release alloted group block details?" → Yes → every night 0, rooms back; group stays CONFIRMED |
+| FIT panel open (no hold since 2026-11-30) while CR04 blocks the last RYS | block 200; FIT save "Room not available. (7629)": no overbooking, but the panel's timer implied a hold |
+
+Defects (new or re-confirmed):
+- **Extending a member past the group departure creates a hidden block night** (block 0 → 1 on 9 Oct, `bookedGrp` +1);
+  shortening the member back does NOT release it. The night is outside the group dates, so the group screen doesn't show it
+  (only `GetGroupBlock.summary`). It was released only by moving the group dates.
+- **Member room type change DSK → DST auto-creates a DST block line** (1 room/night from general inventory); changing the member
+  back to DSK leaves the DST block holding 1 room/night with nobody in it.
+- **Lost update between two users on one block:** CR04 set all nights to 4; CR03's dialog (opened before) changed only one night,
+  but `UpdateGroupBlock` sends every row with its stale `block_Current`, so CR04's values were overwritten with no warning.
+  Grid stayed equal to the stored block (no leak).
+- **Copy Group still duplicates the source** (`CopyGroupDetails` array includes the source row): duplicate AVG3 201078271006
+  with the source block (−2/night on 6–8 Oct) and Release Block On reset to the arrival; the copy AVG3C has NO block.
+- **Block panel ⋮ → Change Room Type is unusable:** the dialog has only "Room Type From*" (no target field); the button answers
+  "Room types are not unique.!" and sends nothing.
+- Group checkout releases the grid but `GetGroupBlock.summary` / the list's Total Blocked still show the rooms (AVGB blk4).
+- Rate code BARBB (BRBB) has no Oct 2027 rates: the group and block are accepted, the rooming list fails with 615. WLKRO (WKRO,
+  rate 0) works for 2027 rooming lists.
+
+Probe notes: the old Playwright MCP profile can be locked by another session ("Browser is already in use"); a CDP session with
+two contexts works, but over `connectOverCDP` both pages appear in ONE context and their order changes between connections:
+map pages to users by `localStorage['1'].userId`. Header capture: click toolbar Refresh to trigger an authorized request.
+After an Inhouse legend click, leave Group Management (Dashboard) before searching other groups.
+
+### Group Management full retest incl. room transfer (verified 2026-12-07, BDAR, CR03 + CR04, CDP probes)
+
+Business date 16/11/2026. Windows 1–22 Nov 2027 (flat baseline, restored exactly) and 16–18 Nov 2026 (business-date group).
+Groups GMA1 201127271108, its Copy-Group duplicate 201130271108, GMA1C 201131271115: CANCELLED. GMB1 201129261116: checked out.
+
+| Scenario | Result |
+|---|---|
+| Block add DSK 3 / DST 2, all nights → 5, one night → 2; pick-ups; member DSK→DST→DSK inside existing blocks | exact; pick-ups only move `picked_Up` |
+| Member shorten / extend inside group dates; DeLink Group / Link Group (More menu) | correct; delink shrinks the block by 1 and the guest keeps the room, link grows it back (grid unchanged) |
+| Over-block 866, −2 / below pick-up 7092, 1.5 raw .NET text, rooming over-pick-up 7005 | as before (no client validation) |
+| CR03 + CR04 `CreateRoomingList` in parallel for the last block room | one 200, one 7005 |
+| Group dates extend / earlier / back; shorten into pick-ups (7668) / later arrival (7669) | correct; moving the group dates also released the hidden member nights |
+| Auto Release (panel ⋮ → swal Yes) | every night 0, rooms back; Cancel Group still 7628 until each 0-room line is deleted |
+| Delete block with pick-ups / auto-created DMK line / Cancel Group with blocks / member cancel | releases unpicked / deleted fine / 7628 / room back to block |
+| Room Move (same type) of an in-house member | correct, grid unchanged |
+
+Defects (2026-12-07):
+- **Member room type change into a type that is full on ONE night grows that type's block on EVERY night**: GMTA DST→DSK with
+  DSK 5/2, 2/2, 5/2 → DSK block 6/3, 3/3, 6/3 and −1 DSK on 8 and 10 Nov although those nights had 3 unpicked rooms. Rooming list
+  refuses the same over-pick-up (7005).
+- Re-confirmed: change into an unblocked type (DSK→DMK→DSK) leaves an auto DMK block 1/night; extending a member past departure
+  (11 Nov) AND moving a member's arrival before the group arrival (7 Nov) each leave a hidden block night, not released when the
+  member goes back (only `GetGroupBlock.summary` shows it, merged as "DSK 07..11 = 1"); lost update between two users
+  (CR04 sets 5, CR03's stale dialog writes 4/1/4); panel ⋮ → Change Room Type ("Room types are not unique.!", nothing sent; the
+  From list also offers Executive King/Twin); group checkout leaves `GetGroupBlock` / list Total Blocked (blk6) with the rooms.
+- **Copy Group got worse**: the duplicate of the source now carries the LAST block line's per-night values on EVERY room type
+  (source DMK 1 / DSK 6,3,6 / DST 4,2,4 → duplicate 4,2,4 on DMK, DSK and DST = −12/−6/−12 rooms); the copy has no block.
+- **Room Transfer of a group member doesn't move the block**: Free Upgrade DSK→DMK auto-creates DMK block 1/1 (−1 DMK) while the
+  DSK block keeps 2 with 1 picked (group holds 3 rooms for 2 guests); transferring back (Paid Upgrade DMK→DSK) leaves DMK 1/0.
+- **Free Upgrade DMK→DSK answered "Room Transfer Successful." but moved nothing**: guest stayed in DMK 318, the page shows
+  "Upgraded from DMK", target room 207 is left OC with no guest (still OC after the group checkout).
+- Room Transfer grid shows rooms with assigned CF arrivals as empty (416 → sharer screen with two other guests; 102 had an
+  in-house guest); only the rate check "Sum of guest rates is not equal to manual room rate" stopped the move.
+- Rooming-list members don't inherit the group's Domicile: member check-in → "Please Enter a Domicile Code"; and member check-in
+  before More → Checkin Group → "Group is not In-house". Member Domicile is set via the Guest Details pencil (`app-guest-edit-details`).
+
+Probe notes: member More menu = Cancel / Checkin / Copy Details / DeLink Group (Link Group after delink) / View Cashiering; in-house
+adds Cancel Checkin / Room Transfer. Link Group opens "Advance Search" (radio `label[for="all"]` → Search → `input.search` filter →
+row `i.mdi-arrow-right-bold`). Room Transfer radios are `label[for="R|P|FrmtrnsferRadio"]`. `GetRoomTransferGridData` shows in-house
+occupancy only (assigned CF arrivals look vacant). `page.reload()` over CDP raised a beforeunload dialog that crashed the server
+when two handlers accepted it: avoid reloads, or guard the server with `process.on('unhandledRejection')`.
+
+### Rooming list path retest (verified 2026-12-09, BDAR, CR01, Playwright MCP)
+
+Business date 18/11/2026, window 17–20 May 2027 (flat; back on its exact baseline at the end). Group RLTEST398562
+201144270517 (conf 10149570), DSK 3 + DST 3 blocks, members 107328…107337270517: all cancelled, blocks deleted, group CANCELLED.
+
+| Scenario | Result |
+|---|---|
+| "+" entry 1 room / Rooms stepper 2 (now works, max = unpicked rooms) / Save double-click | exact pick-up, grid unchanged, one request |
+| Block full | the dialog hides "+" (no UI over-pick-up) |
+| Inline row Arrival shortened (17→18) | night released to the block, grid unchanged |
+| Inline row arrival = departure = group departure day (0-room night) | 7005 |
+| Entry Room Type | read-only (always the panel's type), also in the row pencil (Edit) dialog |
+| Group dates extended (new night 0 rooms) → "+" | entry pre-filled with the FULL group range → Save 7005 every time until the departure is edited |
+| Stale dialog (other user changed members meanwhile) → Save | 7005 for an unrelated edit (Save re-sends every row with its stale dates); no overbooking |
+| Sharer from row icon (`i.mdi-account-plus-outline` → "Sharers" dialog, `CreateSharerReservation`) with a free block room | saved, Picked Up unchanged (correct) |
+| Import Excel ("Download Template" → `ReservationTemplate.xlsx`, sheet "Group RoomingList"; `ReservationActions/Upload_ReservationTemplate`) | new row in unblocked type / full block → per-row 877 "Booking exceding block limit." |
+
+Defects (2026-12-09):
+- **Add Sharer on a fully picked-up block → "Group Block not available (7005)"**, although a sharer takes no room (with one
+  free room the same sharer saves and Picked Up does not move).
+- **Inline Departure/Arrival cells:** typing a date outside the picker range (17–20 only) or choosing departure < arrival
+  ("Arrival date cannot be greater than the Departure date") leaves the cell EMPTY, Save is still allowed and the server answers
+  raw "One or more validation errors occurred." (400, `$[n].date_Depart` conversion). The picker also offers departure dates before
+  the row's arrival and arrival = group departure day.
+- **Import of existing members (Guest_Id filled) ignores every change** (room type DST→DMK, dates shortened) yet each row reports
+  "Guest(s) reservation successfull.".
+- Import row departing after the group departure → misleading 742 "Additional Service Dates should be between Arrival and Departure
+  Dates". A file whose date cells lack a date number format → raw SQL "conversion of a date data type … out-of-range value. (500)".
+  After a failed upload the dialog keeps the old file in its list, and a new file added next to it still fails: close and reopen.
+- Rooming-list entry Domicile Code stays empty though the group has one (re-confirmed). Group Bill Summary still lists
+  "ROOM CHARGES (3 Room)" future postings after every block was deleted (stale pro-forma).
+
+API notes: `CancelationReservation` for one member = `{account_Id: <guest id>, confirmation_No: "", get_By_Confirmation_No: "N",
+reserve_Status: "CF", reason_Code: "CHPL", remarks, retention_Amount: 0}` (BDAR reason codes CHPL / DPRS / FCMJ / FLCL / MDHL;
+"****"/"R001" → 758). `GetGroupBlock.block[].roomingListData[]` lists members incl. sharers; `picked_Up` counts rooms only.
+
+## Guest creation after the SP change, BDAR (verified 2026-11-30, Playwright MCP, CR01 + CR02)
+
+Users `CR01` / `CR02` (same password, both land on BDAR), business date 16/11/2026, window Aug 2027 (+ 16 Nov 2026 and
+30 Dec 2026 → 2 Jan 2027). Every step was a before/after delta of `Get_AvailabilitySummary` (`avl_With_Booking`) +
+`Get_AvailabilityDetail`. All test reservations (10149328…10149351, ours only) were cancelled; the windows were back to their
+baseline. Other testers book on BDAR at the same time (conf-number gaps), so diff right around each action.
+
+**Behaviour change:** the temp hold no longer takes inventory. Next → `CreateReservationTemp` flag `N` succeeds (temp ids,
+timer "Availability release after: ~197 s") but the grid and `totalBooked` don't move; the deduction happens at save
+(`CreateReservation` flag `S`). Consequences:
+- Reload / tab close with the panel open leaks nothing any more (2026-11-12 leaked-hold defect gone).
+- Timer expiry now closes the open "send the confirmation letter?" swal too, so the old save-after-release path is closed.
+- Two users can both reach the panel for the LAST room; the second save is refused "Room not available. (7629)" (HTTP 400)
+  after the whole form is filled, while the panel's timer suggests the room is held.
+
+| Scenario | Result |
+|---|---|
+| 1 room × 1 night; 2 DSK + DMT + DST × 3 nights; day use; business-date arrival; Hold; Walk-in (room 207); year end; existing profile (Advance Search link) | exact −1 per room per night, save only |
+| Waitlist | no change, `waitlisted` +1 |
+| Stay pencil in the panel (DSK → DMT, extend 1 → 2 nights) before save | save takes only the edited stay |
+| Copy Details (`CopyReservation`) / Copy Details saved as Waitlist | −1 / stays WAIT-LISTED, no change (2026-11-17 defect fixed) |
+| WL → Confirm (`WLToCF_Reservation`); cancel CF / Hold / multi-room | −1; +1 per stay |
+| Last room (RYS / TBP), two users, saves in sequence or 3 ms apart | one success, one 7629, no overbooking (2026-11-12 race fixed) |
+| Sold-out type "+" on the room grid | swal "Room not available.", counter stays 0 |
+| Double-click "Confirm & Continue" | opens and closes the letter swal, no request; single click then saves once |
+
+**Booking Calendar** (header search `calen` → "Booking Calendar", `FDSK_QWTPC00`): tape chart from `TapeChart/GetPlanningRackAvailability`
+(`room_All_View` A = only rooms with bookings, R after the **All Rooms** button). Toolbar Filter → Date (flatpickr) → Search.
+Rows are `.chart-row` (`is-header` = room type with per-night counts, `is-sub-header` = Unassigned, then one row per room with
+the number in `.room-label`), cells `.bg-cell`, one per day, inside a `cdk-virtual-scroll-viewport` (rows render lazily: scroll
+it). Drag across empty cells of a room row (mouse down → move → up) → `ValidateRateAvailability` with that `room_No` → cart chip
+"1 DSK dd/mm–dd/mm" → Next → the same Quick Reservation panel. Counts matched the API on every night. Results:
+- Calendar booking with a room: −1 at save only (10149337).
+- Sold-out night: swal "Rooms are not available for selected dates. Availability Failed." on drag, nothing sent.
+- Same physical room, two users (sequential or saves 2 ms apart): second save "Cannot make booking on same Room No. Please add
+  as a sharer. (822)", −1 only.
+
+Defects / findings:
+- **A waitlist still cannot be cancelled in the UI** (More = Copy Details / Link Group / View Cashiering; no red Cancel). The API
+  `ReservationActions/CancelationReservation` `{confirmation_No, get_By_Confirmation_No:"Y", reserve_Status:"WL", reason_Code,
+  remarks}` cancels it fine.
+- **Stale state after Copy Details:** on the reservation opened from that confirmation panel, every action (Confirm WL, Cancel)
+  succeeds and is then followed by swal "Please Enter Rate Code (236)" from `Cashiering/GetBillingSummary` sent with
+  `confirmation_No:"0"`, `get_From_Intermediate:"Y"` and the copy panel's temp account id; after Confirm the page also kept
+  WAIT-LISTED + Confirm until the toolbar Refresh. That page's More even listed Cancel for the WL copy.
+- **`CancelationReservation` trusts the client's `reserve_Status`:** sent "CF" for an IN-HOUSE walk-in → 200, guest CANCELLED
+  without Cancel Checkin (UI offers only Cancel Checkin); sent "HO" for a Hold → 400 "Guest is not the Confirmed/Cancelled/
+  Waitlisted/No Show Guest". Hold cancels fine from the UI.
+- Next silently does nothing (no request, no message) when the stay runs into nights without rates (WKRO in 2028).
+- Linking an existing profile still clears Guest Class.
+
+UI notes (this build): Quick Reservation and Stay Details dropdowns are a custom **smart dropdown**: `app-smart-dropdown` →
+`.sdd-control[role=combobox]`, options in `#<aria-controls> [role=option]` (not ng-select). Typing a Last Name and leaving
+the field opens an "Advance Search" panel over the Quick Reservation (Close it). Stay modal Room Number = `--Select--` box →
+"Choose Room (DSK)" popup with floor sections and room tiles. Cancel dialog = "Cancel Reservation" (Cancellation Reason
+`<select>`, Remarks textarea, Ok). Reusable MCP helper (scratch, not committed): `.playwright-mcp/avt-install.js`.
+
+## Guest Management lifecycle on BDAR: check-in, room transfer, check-out (verified 2026-12-01, Playwright MCP, CR01 + CR02)
+
+Business date 16/11/2026, windows 16–18 Nov 2026 and Sep 2027. Test reservations 10149363…10149385 (all CX/CO at the end;
+Sep 2027 back to its baseline). Deltas via `Get_AvailabilitySummary`; room state via `ReservationActions/GetRoomTransferGridData`
+`{room_Type, date_From, date_To}` (per room: `fd_Status` VA/OC/PO, `hk_Status`, `day1..day15` = `NAME (guestId)|status|…`).
+
+| Scenario | Result |
+|---|---|
+| Future CF / Hold / day use / multi-room create; cancel each; cancel one stay of a multi-room; Recreate (`CopyReservation`) | exact |
+| Hold "Reservation Release Date" picker | bounded business date … arrival (flatpickr `minDate`/`maxDate`); payload `reservation_Release_Date` |
+| Check-in on business date, Cancel Checkin (`CancelCheckin_Reservation`, reason ng-select) | no change; back to CF, room kept |
+| Room Move (same type) / Free Upgrade DSK→DMK | no change / old type +1, new −1 per remaining night |
+| Extend / shorten in-house stay | exact (shorten needs Expected departure changed too, else 7044) |
+| Early check-out (Process Checkout on arrival day) | departure → business date, +1 on the released nights; late-checkout posting of the day's rate |
+| Sharer check-out (first of two) / last sharer | no change / +1 per remaining night |
+| Walk-in → same-day check-out; day use check-in → check-out | −1 / +1 |
+| Early check-in (arrival tomorrow) | arrival moves to business date, −1 on it |
+| Two users assign the same room (0 ms / 22 ms) | one 200 + raw SQL deadlock text / one 200 + 202 |
+
+UI notes: Checkin = More → Checkin (`…/DC/<guestId>`) → Next → Assign Room / Change Room → `button.room-btn` → Checkin →
+"Encoder No. is not set" Yes. Check-in needs a Domicile Code (300) and a clean room (823). Room Transfer = More → Room Transfer:
+radios `label[for="R|P|FrmtrnsferRadio"]` (Room Move / Paid / Free Upgrade), New Room Type ng-select, Next → grid (search
+`input[placeholder*="Room"]`, click `td.roomnohdr`) → Next → reason (textarea for Room Move, ng-select DRMU/OTHR for upgrades) →
+Transfer Room → "make the room Dirty?" → `RoomTransfer_Update`. Check-out = View Cashiering (Validate Password once) → ⋮ →
+Process Checkout (`…/DO/<id>`) → Reference textarea → Next (`LateCheckout_Postings`) → Settlement (CASH → Next → Reference →
+Settle) → Checkout; with sharers a Sharer Details dialog opens: tick the leaving guest → Checkout. Swal OK buttons are briefly
+disabled on this build: retry the click.
+
+Defects found:
+- **Room Transfer carries a previewed room's sharers:** pick an occupied room → Next (sharer list) → Back → pick a vacant room →
+  Transfer: the payload keeps `sharer_Id_1`/`to_Guest_Id_1` of the previewed room and the server moves THAT guest too (both end
+  in the new room as sharers). Reproduced with 10149377/10149378 (703 + preview 705 → 801). First hit moved another tester's
+  in-house guest MARIO MARKOVIC (10148910, room 101 → 621, manual rate 365 → 777.66, our guest got his Market Segment / Business
+  Source / Booked Thru). Moving him back fails "Please Enter Date (275)" (due out today); rate restored via Sharer Details.
+- **Room Transfer doesn't update room status / rack:** old room keeps the guest in `dayN` (and VA), new room shows empty and
+  VA/OC wrong; phantom OC rooms with nobody (101, 705, 812). Check-in room picker shows occupied 621 as "IN VA" and hides vacant
+  703. Server still refuses check-in into an occupied room ("Room is not Vacant. (2744)"). A CF arrival could be assigned to the
+  occupied 514, which then blocked the occupant's extension with 202.
+- **Cancel vs check-in race:** CR01 Cancel + CR02 Checkin 1 ms apart → both 200; reservation CX, availability +1, room 812 left OC.
+- **Checkin offered on any future arrival** (2027): only a confirm "arrival is not today"; refusal comes late as 7629.
+- Sharer check-out lets the first guest leave while the remaining guest's rate is 0 → the last guest's check-out is then blocked
+  "Sum of guest rates is not equal to manual room rate" until fixed in Sharers. Sharer Save rewrites every sharer's rate code.
+- Room Transfer dialog shows the old room until page Refresh; "arrival is not today" confirm shown twice; "make the room Dirty?"
+  twice; Expected departure not synced with Departure; cancelled Hold still shows only "Hold till …" (no CANCELLED); Cancel
+  Checkin after an early check-in keeps the new arrival date; check-in room assignment of an OC room accepted without warning.
+
+## Guest Management lifecycle retest on BDAR (verified 2026-12-02, CDP probes, CR01 + CR02)
+
+Business date 16/11/2026, windows 16–20 Nov and 9–16 Dec 2026. Reservations 10149414…10149430 (all CO/CX at the end except
+waitlist 10149428, which the UI can't cancel). **Availability was read from the eye/watch widget** (right edge → Quick Links →
+Availability; the repo owner wants it checked there): `.side-button.shadow-lg` JS-click → `.offcanvas.show button.action-btn`
+with `.btn-label` "Availability" (JS-click: the offcanvas animates and a normal click times out) → grid rows `.dg-row` /
+`.dg-cell`, column 0 = business date, ~31 days. Values matched `Get_AvailabilitySummary.avl_With_Booking` exactly.
+
+| Scenario | Result |
+|---|---|
+| Book CF / multi-room / Hold (release date) / Waitlist / day use; cancel CF, Hold, one stay of a multi-room | exact |
+| Future stay: extend, shorten, earlier, later arrival, room type change (single and multi-room) | exact |
+| Check-in, Cancel Checkin (also after a transfer), early check-in into a vacant room (arrival → BD) | exact / no change / −1 on new nights |
+| Room Move ×3, Free Upgrade, Paid Upgrade (single guest, page refreshed between moves) | exact; old room VA + Dirty prompt honoured |
+| In-house extend / shorten | exact; Expected departure now follows Departure (old 7044 gone) |
+| Extend in-house into a night where its room is pre-assigned to a future arrival | refused 202 "Selected Room/Parent Room Already Blocked." |
+| Room move into a room pre-assigned from a later night / early check-in into an occupied room | refused 822 / 2744 |
+| Two users move two guests into one vacant room, same ms | one 200, one 822: safe |
+| Day use check-in → check-out; early check-out | exact |
+
+Defects (2026-12-02):
+- **Stale "Current Room No" in the Room Transfer dialog → phantom OC room.** Two transfers in a row without a page Refresh:
+  the dialog still shows the first room and sends it as `from_Room_No`; the server accepts, moves the guest, leaves the room
+  he was really in OC with nobody, and applies "make Dirty" to the stale room. Reproduced twice (10149414 509→703→301:
+  703 OC; 10149419 801→807→301: 807 OC).
+- **Server doesn't check `from_Room_No`**: CR01 + CR02 moving the SAME guest (528) to 829 and 911 in the same ms → both 200;
+  guest in 911, 829 left OC with nobody.
+- **Room Move zeroes the Guest Rate** (`guest_Rate: 0` in `RoomTransfer_Update`): 777.66 → 0.00 after one move (10149421,
+  10149419, 10149422). A sharer added later can't check in: 344 "Sum of guest rates is not equal to manual room rate".
+- **Room Move of a guest with a sharer splits the room silently**: only the moved guest goes; the sharer stays in the old
+  room (no option, no warning; only "Please adjust your Guest Rates Manually."). Availability then counts 2 rooms, the rack
+  labels the OLD room with the moved guest and the new one empty. With a CF sharer, his check-in then fails 822 ("…add as a
+  sharer") and Change Room into the guest's room fails 2744; after the primary's check-out, the old room (411) stays OC with
+  nobody. The split sharer (rate 0) is billed a full room charge in his Bill Summary.
+- Rack (`GetRoomTransferGridData`) shows occupied rooms as VA (924 with 2 in-house guests, 621), so the transfer grid
+  offers them; the Free Upgrade dialog then finds "guests already staying in new room# 924".
+- TOO (out-of-order) room 328 is offered by the transfer grid and listed "IN VA" in the check-in picker; the server refuses
+  with "Room is TOO. (2742)".
+- Check-in / transfer pickers offer phantom OC rooms (101, 207, 703, 705). Transfer into a Dirty room is accepted without a
+  warning (check-in refuses dirty rooms).
+- Final folio (`BDAR_FolioSmry`): "Total of Transactions" 0.00 / 0.00 while the lines are 777.66 debit / credit; Arrival /
+  Departure times 12:44 / 13:21 vs Check-In/Out 08:44 / 09:21 (4 h apart). Late-checkout box shows the room charge rounded
+  (778.00 for 777.66; 777.66 is posted). Sharer Details shows check-in time 04:44 vs 08:44 in the grid.
+- Still open: waitlist has no Cancel in the UI; a cancelled Hold still shows "Hold till <date>"; Domicile Code (300) is
+  checked only at the final Checkin click, after the room was assigned.
+
+Probe notes: the Playwright MCP profile was locked by another session, so a private headed Chromium with
+`--remote-debugging-port` was driven over CDP (two browsers for two users: one context shares the login, a second login in
+the same context replaces the first user). `getByRole` misses buttons while `app-root` is aria-hidden after a swal: use CSS
+`button:visible` + text. Checkout opens the folio PDF as a `blob:` tab. Future arrivals have Checkin only under More.
+
+## Permanent Out of Order (P-OOO) on BDAR, OOO-001…008 (verified 2026-12-02, CDP probes, CR01, eye/watch grid)
+
+BDAR baseline: 377 rooms, 32 already P-OOO (DMK 17, DSK 13, OBC 236, TBC 944 31/10–30/11) → Total Saleable 345.
+APIs: `HouseKeepingOperations/GetHouseKeepingData` (full list, 377 rows; the UI grid is a virtual scroll showing ~21),
+`HouseKeepingPOOUpdate` (array of `{Room_No, FD_Status:"PO", Old_FD_Status, Room_Type_Code, Date_From, Date_To, Remarks, isChecked}`),
+`HouseKeepingPOORelease` (array of `{Room_No, Date_From, Date_To, Fd_Status:"VA", Old_FD_Status}`).
+HK grid search `input.search` filters client-side; **ticks survive a search and a closed dialog**, so a later Set P-OOO
+dialog lists earlier-ticked rooms too: only tick/fill the rows you mean (the dialog sends every ticked row).
+
+| Case | Result |
+|---|---|
+| OOO-001/002/007 set 1 / 5 / mixed-type rooms From→To | exact: room type, Total Saleable, Total Available −n on nights From…To−1 |
+| OOO-003/008 release (single, partial period of a room that keeps an older P-OOO, bulk 13 rooms mixed types) | exact restore; a room keeps its other P-OOO periods and stays PO |
+| OOO-004 room assigned to a future/confirmed or in-house stay overlapping the range | refused 202 "Selected Room/Parent Room Already Blocked." (no booking named), no change |
+| P-OOO starting on the assigned stay's departure day | allowed |
+| Extend that stay (confirmed or in-house) into the P-OOO night | refused 775 "Room is POOO" |
+| Check-in picker / Room Transfer grid for a stay overlapping a future P-OOO | the room is not offered (correct) |
+| OOO-006 type already fully booked on a night (avail 0) | refused 885 "Cannot Make New Room Block." (message gives no room/date/reason) |
+| Booking after P-OOO reduced a type to 2 | room grid cell shows 2, "+" stops at 2 silently (no swal) |
+| From = business date | **now accepted** (old 774 rule gone): room PO today, −1 from today; release leaves HK status DI |
+| From = To, To < From | client swal "End date should be greater than Start date", no request |
+| OOO-005 component rooms | not testable: no room on BDAR has `component_YN`/`parent_Room` (`GetRoomMaster`, 377 rows) |
+
+**DEFECT — partial save with an error:** one Save with several rooms where one fails 885 returns HTTP 400 + error swal,
+the dialog stays open, yet the other rooms ARE saved (126/232/233 saved with 408 failing; 130 saved with 217 failing,
+failing room first or last). The user sees only the error and doesn't know which rooms were blocked.
+
+Probe note: a second Playwright Chromium listened on `[::1]:9333` while mine was on `127.0.0.1:9333`;
+`connectOverCDP('http://localhost:9333')` silently attached to the other browser. Always connect to `127.0.0.1`.
+
+## Corporate & Channel allocation on WEBMI, CO-001…012 / CH-001…011 (verified 2026-12-02, CDP probes, CR01)
+
+Business date 06/11/2026. WEBMI has room rates only for 7–30 Nov and 5–6 Dec 2026 (`GetRoomRateAvailability` returns
+`list: []` for 1–4 Dec and from 7 Dec), so bookable test stays must fall in those windows.
+- **Corporate allotment** = Corporate Maintenance (`…/Marketing/MKTG_MKT25B`, card ⋮ `button[aria-label="Card actions"]` → Open →
+  `…/MKTG_MKT25B/C/<id>`) → Sections → Allotment. Same `app-allotments-list` / `app-allotments-input` as agents; POST
+  `Marketing/Allotments/CreateAllotments` with `allot_Type: "C"`. Form has "Save" and "Save & Add New" (use exact name).
+  Add / edit Blocked / delete move the grid exactly (booked = Blocked − Picked Up, only on From…To). Dates are read-only on edit.
+- **Booking against it:** New Reservation is now a full page (`…/FDSK_QWGST01`). Booked Thru menu = `isChannel` checkbox
+  (`#isChannelfalse`) + Corporate / Agent / Operator smart dropdowns, each with an allotment checkbox. Typing the Last Name
+  opens an "Advance Search" side panel a few seconds later: close it, then "Confirm & Continue". `GetRoomRateAvailability` is
+  sent with `ta_Corp_Id: ""`, `check_Allotment: false` whatever is picked; the hold (`CreateReservationTemp` N) carries
+  `allot_Id`/`allot_Type: "C"`. The hold no longer changes `Get_AvailabilitySummary` until the save.
+- **DEFECTS (corporate):** (1) `CreateReservation` (S) with `allot_Type: "C"` always fails: HTTP 400 "Room Availability Failed.
+  Status = |1 (254)", for 1 or 2 rooms inside a 10-room allotment. (2) The release (`CreateReservationTemp` R) of an allotment
+  hold, after that failure or after simply closing the reservation, sets Picked Up −1 per room on every night **including the
+  departure day**, so booked rises by 1 there (−4 after four attempts). Deleting the allotment clears it. Without the allotment
+  checkbox the same corporate booking saves fine and cancel restores it.
+- **Channel Allocation** (`…/ManagerFunctions/FOMF_QMFN19`, header search "channel"): Filter = Show Allocation For (interfaces
+  MAXM Maximojo / STAH Staah) + Room Type + Year + optional Channel (lists TA/corp masters, e.g. AGENt, ABDUl). Year grid; drag
+  across cells → swal "Do you want to select more days to update?" (No) → "Channel room allocation" panel: Open/Close radios
+  (`#oftsd`/`#cftsd`) + "Rooms to block" (`numeric-input`) → Save → POST `ChannelAllocation/Update_ChannelAllocations` (one row
+  per day). Load = `ChannelAllocation/Load_ChannelAllocations`. A failed save keeps the selection; Refresh clears it.
+- **DEFECTS (channel):** (1) dates after the business date but before the system date (7 Nov–1 Dec) are greyed "Before business
+  date"; (2) no channel → `channel_Id: ""` → raw SQL FK error "fk_prm_if_channel_avail_channel_id … prm_ta_corp_master (500)";
+  (3) "Rooms to block" is hidden whenever a channel is chosen (and on MAXM, and after clearing the channel chip), so the save sends
+  `no_Of_Rooms: 0`, `rooms_Allocated: "N"`; a room count needs a channel (`prm_ta_corp_availability_link.channel_id` NOT NULL), so
+  a channel room count can't be entered from the UI at all; (4) STAH + any channel returns every future date in `disabled_dates`;
+  (5) clearing the channel then saving → raw SQL "Violation of PRIMARY KEY constraint 'pk_prm_if_channel_avail' (500)";
+  (6) a channel-level save makes the interface-level grid show its 0 instead of the interface's 100 on those dates; (7) "leave
+  blank and save to remove" returns success but removes nothing; (8) a channel allocation (100 on STD, or 10 set via API on DLX)
+  never reduces `Get_AvailabilitySummary`. Leftover on QC: MAXM / DLX / AGENt row with 0 rooms on 10–14 Dec 2026.
+
 ## Guest Management availability scenarios on WEBMI (verified 2026-11-16, Playwright MCP)
 
 Manual run on WEBMI, business date 01 → 02/11/2026 (Night Audit rolled it mid-run). Each step was checked as a
@@ -811,6 +1188,373 @@ Findings:
   grid navigation and intercepts clicks; close it before acting.
 - In-app routing by `history.pushState` to `…/SE/<conf>` is redirected back to the list; open reservations from the grid.
 
+## Basic availability AV-001…004 on WEBMI (verified 2026-12-15, CDP probes, CR01)
+
+Sheet rows from `Availablity.xlsx` (No bookings / 20 / 50 / all rooms booked). Run on room type STD (Superior Heritage
+Rooms, 100 saleable), night 20/12/2026 (business date 02/12/2026), one-night bookings 20/12 → 21/12, after Recreate
+Availability. Read the eye/watch grid after each step and cross-checked it with `Sidebar/Get_AvailabilitySummary`.
+
+| ID | STD booked on 20/12 | Grid STD | API `avl_With_Booking` | Total Booked / Available | Result |
+|---|---|---|---|---|---|
+| AV-001 | 0 | 100 | 100 | 10 / 490 | Pass |
+| AV-002 | 20 | 80 | 80 | 30 / 470 | Pass |
+| AV-003 | 50 | 50 | 50 | 60 / 440 | Pass |
+| AV-004 | 100 | 0 | 0 | 110 / 390 (22%) | Pass; one more "+" → swal "Room not available." |
+
+19/12 and 21/12 stayed 100 throughout (departure night not deducted).
+
+**How to drive it:**
+- `Get_AvailabilitySummary` shape: `{ datesInfo[31], availabilitySummaryRoomTypeWise[{ room_Type, roomTypeDesc,
+  dateWiseData[{ day, saleable_Units, booked, available, avl_With_Booking, total_Booked, total_Saleable, occPercent }] }],
+  avlTotalDatewise[] }`. **`room_Type` is space-padded** (`'STD '`, `'DLX '`): trim before comparing.
+- Eye-grid row labels are the descriptions only (`Superior Heritage Rooms`), with no code; grid header cells read `20 Sun`.
+- Recreate Availability: the header search doesn't find it ("recreate" lists nothing). Use the sidebar → System
+  Utilities (`…/system-admin/SACG_SCN09`) → left search `.chat-leftsidebar input[placeholder="Search..."]` →
+  "Recreate Availability" link → Play = `app-system-utility-main button:has(i.mdi-play)`. That button is in a sibling
+  `col-4`, more than 4 levels from the `h5`, so the h5-walk in `RecreateAvailabilityPage.clickPlayButton()` misses it
+  and falls back to `nth(1)`. POST `SystemUtilities/RecreateAvailability` took 35 s → swal "Availability has been Recreated."
+- New Reservation room-selection row text: `<Type> 100 Rooms Upto N person(s) per room Rack Rate N Rooms …`. N there is the
+  **current availability** for the first night, a handy cross-check (see defect AVB-2).
+
+**Defects (2026-12-15):**
+- **AVB-1 (High): multi-room booking fails at Next with a PK violation.** New Reservation → dates → Next → "+" ×N on a room
+  type → Next → POST `GuestReservation/CreateReservationTemp` returns 400 with swal "Violation of PRIMARY KEY
+  constraint 'pk_intermediate_guests'. Cannot insert duplicate key in object 'WISH.intermediate_guests'. The duplicate
+  key value is (WEBMI, 2026121521191705**0**). (500)". The key is a millisecond timestamp plus `0`, so rows made in
+  the same ms collide. Isolated runs: 30 ×2 failed, 25 failed, 20 one pass / one fail, 21 passed, 13 failed 6/6
+  in-place retries, 10 failed, 3–4 rooms passed after 0–3 retries, 1 room always passed. Workaround in probes and specs:
+  dismiss the swal and click Next again (the row keeps its count), and book in chunks of ≤4 rooms. Probe:
+  scratchpad `p308.js`.
+- **AVB-2 (Low):** the room-selection label "Upto N person(s) per room" shows the available room count (70 → 63 → 0), not
+  the max occupancy.
+- Every Guest Management load: `Settings/Get_GridSettings` → 400 "Invalid object name 'prm_grid_settings'" (missing
+  table on QC; no visible effect).
+- **Don't run two probe drivers at once.** A stopped background `bash` loop (TaskStop on a `| tee` pipeline) kept running
+  and booked on the same page as new probes. Kill leftover `book*.sh` / `probe.js` processes by command line before
+  starting another.
+
+## Guest + Group Management full availability run on BDAR (verified 2026-12-15/16, CDP probes, CR01)
+
+Business date 23/11/2026, window May 2027 (flat baseline, restored exactly) + 23-26 Nov 2026. Full bug list with steps:
+`testcases/BDAR_Availability_Bug-List_2026-12-16.md`. Grid = `Get_AvailabilitySummary.avl_With_Booking` = Booking Calendar counts.
+
+**New findings:**
+- **Moving a whole stay is refused (7629) when a night BETWEEN the old and new dates is sold out**, although the new nights are
+  free (RYS, 15-16 May sold out: 10-12 -> 22-24 and -> 17-18 refused, 5 -> 10-12 OK; 3/3). `Update_GuestStayDetails` seems to check
+  old arrival .. new departure.
+- **Link Group then Cancel** on an individual guest: link grows the block by 1, cancel leaves that room in the block (grid unchanged).
+  Link outside the group dates -> 23084 "Arrival date is not within group date range."
+- DSK 01-09/01/2027 carries leftover overbooking levels (`booking_Level` 999 / 12345) -> 12,441 rooms shown. Avoid these dates.
+- Moving a stay later: set Departure first; a typed Arrival beyond the current Departure is cleared silently.
+
+**Re-confirmed open:** Copy Group duplicates the source with one line's numbers on every type; hidden night after a member leaves the
+group dates (CF and in-house; panel hides it, Block Summary lists it; released by moving the group dates or group checkout); auto block
+after member type change; type change into a block full on one night grows every night; in-house member upgrade doesn't move the block;
+sharer on a full block 7005; waitlist has no Cancel; cancelled Hold badge; group checkout keeps stored block + future postings.
+**No longer seen:** the pk_intermediate_guests error (8 rooms in one booking saved first time on BDAR); block lines with 0 rooms
+(after Auto Release) and auto-created lines both delete fine (old 714).
+
+**Driving notes:** after a swal `app-root` is aria-hidden, so `getByRole('Next')` fails: use CSS + text. "All Rooms" on the Booking
+Calendar is not a `<button>`. Calendar drag over cells N and N+1 = one night. Domicile must be set (guest pencil,
+`app-guest-edit-details`) before check-in (300). BDAR Settlement tiles read "CASH / CASH" (the `SharerBookingPage.settleDueAmount`
+locator misses them); "CASH" also matches Payment Details behind the panel, so scope to the panel. Room Transfer grid: `td.roomnohdr`
+"116 [IN]", "BL" = blocked; cross-check `GetRoomTransferGridData` `fd_Status` VA and empty `day1` first.
+`CancelationReservation` with `confirmation_No` + `get_By_Confirmation_No:"Y"` cancels every stay of a booking at once. A network drop
+ends the session (API 401): log in again. users.xlsx has a second credential block in shifted columns: redact by value, not header.
+
+## Allotment (agent + corporate), restrictions and OOO run on BDAR (verified 2026-12-16, CDP probes, CR01)
+
+Bug list with steps: `testcases/BDAR_Allotment-Restrictions-OOO_2026-12-16.md`. Test accounts: agent **TA Alloc Test 1202**
+(TAQ1202) and corporate **QA Corp Alloc 1216** (QAC1216, created this run via Corporate Maintenance → New Account: Id, Name,
+Legal Name, Main Head, Address 1, Country → Save → `Marketing/TaCorp/UpdateTaCorps`). Both have no allotment lines left.
+OBC (40 rooms) has 33 free in May 2027, 38 in June 2027.
+
+**Allotment (both types):**
+- Add/Update both POST `Marketing/Allotments/CreateAllotments`; Delete → `DeleteAllotments`; Exceptions → `UpdateAllotmentsExceptions`
+  (`blocked_Monday`… note `blocked_Thrusday`); Auto Release → `UpdateAllotmentsAutoRelease` (`release_Days_1..3`, `release_Rooms_1..3`);
+  Range Split (scissors, Date From/To) → `UpdateRangeSplitAllotments` (splits 05–08 into 05, 06–07, 08). Usage = shopping-bag icon,
+  `app-allotments-usage-list`. The allotment list is itself an NGB modal: `S.closeModals()` closes it.
+- **DEFECT Update bypasses the 633 limit**: Update allows `free + current Blocked`, so repeated edits ratchet up (3→36→70→103→104 on 33
+  free; corporate 33→66). Add correctly refuses 34 (633). Agent and corporate can BOTH block all 33 free rooms on the same dates.
+- **DEFECT unticked Booked Thru booking**: agent/corporate chosen in Booked Thru with the allotment box unticked → booking OK, but the
+  allotment Usage shows Picked Up −1 on arrival AND departure day (Available > Blocked) and keeps it after cancellation. Two such
+  bookings still show −1. A booking without Booked Thru doesn't touch the allotment. Ticked → 254 for agent AND corporate.
+- Allotment still doesn't reduce the grid (only `Get_AvailabilityDetail.avlWithTE`). The Blocked input strips "." and "-"
+  (1.5 → 15, −3 → 3). Reversed dates → "Date Range is overlapping.!". Past date → field cleared → "Please Fill All *Mandatory Fields..!".
+  After Range Split the Usage table is empty for every line until the agent is reopened. The confirmation panel shows "Booked Thru ,".
+- Deleting a line with Picked Up −1 works ("Data Deleted Successfully.") and resets `avlWithTE`.
+
+**Restrictions** (details in [revise-availability.md](revise-availability.md#retest-on-bdar-verified-2026-12-16-cdp-probes-cr01)):
+group creation + group block on a Close-for-Arrival date succeed (rooms deducted) but the rooming-list pick-up fails 7133. Waitlist
+arriving on a closed day is refused at "+". Extending a stay through Only Stay Thru days is allowed, the same stay as a new booking is
+refused ("Only stay thru.").
+
+**OOO:** Permanent OOO exact (To exclusive); overlap → "Room 636 has overlapping dates: 2027-06-01 - 2027-06-04 overlaps with …";
+To < From → "End date should be greater than Start date"; past dates are dropped by the picker → "Please fill the Date To for marked
+rooms". Partial save on 885 still happens (638 saved, 642 refused, only the error shown). **Temporary OOO doesn't change availability**
+(`Get_AvailabilityDetail.tempOOOcount` 1 up to the Till Date, `avlWithBooking` unchanged); its release sets HK DI. T-OOO dialog: header
+Till Date / Till Time / Remarks / Overrride Text + Apply; row: 2 checkboxes, date (default business date), `input[type=time]` 00:00:00,
+remarks; Save Selected Rooms → `HouseKeepingTOOUpdate`, Release Selected Rooms → `HouseKeepingTOORelease`.
+
+**Driving notes:** `HousekeepingOperationsPage.navigateToHousekeepingOperations()` (sidebar hover) often times out: use header search
+"housekeeping op". The HK grid is virtual, so un-ticking only visible checked rows misses earlier ticks: search each previously ticked
+room and untick it. New Reservation / rooming list sometimes hang on "Please wait": **reload the page** (repo owner tip, 2026-12-16),
+then start the booking again; a booking may already have been saved before the hang (check by guest name before retrying). QC2 went
+down twice (DNS failure, then connection timeout and Login 500 for ~1 h); CR01 signing in elsewhere ends the probe session (401).
+After a re-login the saved API headers can be stale (400 with empty body): capture fresh headers from an app request.
+
+## Guest Management run on BDAR with CR03 (verified 2026-12-21/22, Playwright MCP)
+
+Bug list with steps: `testcases/BDAR_GM_CR03_Availability_Bug-List_2026-12-22.md`. CR03 shows as "Sachin KUMAR"; its password is the
+CR01 one (repo owner, 2026-12-22); log in via the cred-tmp.json trick and delete the file right after. Business date 24/11/2026.
+
+**Build changes seen:** after Confirm & Continue the Quick Reservation panel shows a success card (Open Booking / Print
+Registration / **Back**) instead of `app-guest-confirmation`; press Back before using the header search. Opening a single-stay
+booking lands on `/DE/<stay id>`; a multi-room booking also lands on DE of stay 1 and needs `button[title="View all bookings"]`
+→ `/SE/<conf>` → stay ⋮ → Reservation Details (`ReservationCancelAvailabilityPage.openReservation` waits 90 s for the old layout and
+fails). Stay edit pencil = `button.n-mt-2`; room type in the stay edit is `app-smart-dropdown[formcontrolname=room_Type]`
+(`ChangeRoomTypePage` ng-select locators are stale). Status radios on Quick Reservation: `label[for=WL|CF|HO|WIplanningResvStatus]`,
+buttons "Waitlist / Confirm / Hold / Walkin & Continue"; Hold asks "Reservation Release Date" (modal, flatpickr + Ok). Walk-in
+needs a Room Number (stay pencil → Room Number → Choose Room `button.room-btn`) and the Quick Reservation **Domicile** (label now
+"Domicile", not "Domicile Code"). Sharer form labels changed: use formcontrolnames `departure_date`, `departure_expected`,
+`arrival_date` (twice: arrival + expected arrival), `domicile`, `pay_by`. More on a cancelled booking: Copy Details / Link Group /
+**Recreate** / View Cashiering; Recreate = a copy ("Being Copied From …") → Copy Options → Ok → `CopyReservation`, new conf; refused
+7629 when the room was resold. Free Upgrade / Paid Upgrade ask an "Upgrade Reason" ng-select; Room Move a free-text textarea. The
+Settlement panel tiles are plain text "CASH" (getByText exact inside the panel), Reference is the last text input. Checkout
+Reference on `/DO/` is a textarea. "No" on the confirmation-letter swal is briefly disabled: wait ~700 ms or JS-click.
+
+**Findings:** the room-selection header "N Rooms" is the type's total inventory (not a defect). Move across a sold-out night still
+7629 (also for day use). Second transfer without refresh: dialog shows the pre-upgrade room, request sends stale `from_Room_No`, and
+after an upgrade the server returns a raw SQL truncation error naming `pmsdb.WISH.guests.room_upgrade_reason_code`. Waitlist More →
+Cancel is listed but dead. Copy as Waitlist now creates a real WL (fixed since 2026-11-17). Other testers work on the business
+date: cross-check in-house deltas with `GetRoomTransferGridData` occupants (guest id in `dayN.split('|')[2]`).
+
+## Group availability run on BDAR with CR01 + CR02 (verified 2026-12-22, CDP probes, two contexts)
+
+Bug list with steps: `testcases/BDAR_GRP_CR01-CR02_Group-Availability_Bug-List_2026-12-22.md` (evidence folder next to it).
+**Combined list of all four CR01 + CR02 runs** (group 22/12, block / rooming list 23/12, Guest Management 24/12; duplicates merged,
+39 bugs with from-scratch steps, current room-type names, last-checked before/after the 23/12 patch):
+`testcases/BDAR_GRP_CR01-CR02_All-Bugs_Steps-to-Reproduce_2026-12-24.md`. Correction made there: BUG-12 of 22/12 (block dialog
+"Availability" column ≠ grid) is not a separate defect. It was the stale BUG-01 dialog, whose column keeps the numbers from when it loaded.
+Business date 24/11/2026, window 1-14 Aug 2027 + 24-28 Nov 2026, both back on their exact baseline. CR01 = "Cristina Mishra",
+CR02 = "CRISTAL YADAV"; both credentials are in the SECOND block of `users.xlsx` (columns 11-17, rows with username CR01; CR02 uses
+the CR01 password). One browser, two contexts, CDP port 9336; map pages to users by `JSON.parse(sessionStorage['1']).userId`
+(localStorage is empty on this build).
+
+**New defects:** (1) a block edit dialog opened before another user shortens the group saves rooms on the dropped night (hidden,
+Delete then 714, Cancel Group 7628; fix by extending the group back over that night, then Delete); (2) Group Details form has no lock
+and no version check: a stale form Save silently reverts the other user's date change (the stay editor does lock: "Details Locked -
+Please Try Again (105)", `Commons/PmsLocking/LockRecord`); (3) a FAILED Copy Group (866 "{0}") still creates the source duplicate,
+with the copying user's stale source dates; the duplicate's extra 0-room night has Adult 0, so Auto Release fails 352 and Delete 714
+(workaround: pencil, 0 on all dates, Update); (4) block Adults not checked against the room max (PRK Adults 9 saved); (5) API accepts a
+group with departure < arrival and blocks on it.
+**Re-confirmed:** member extension past departure leaves a hidden block night; member type change into a full block grows it; group
+checkout leaves the stored block; parallel new block line = last writer wins with both "success".
+**Correct:** last-room races between groups (866), last block room via rooming list (7005), cancel vs block-lower and delete vs pick-up
+races, forged `availability` / `block_Old` / `check_Only_Avl` in `UpdateGroupBlock`, day-use group, Checkin Group, checkout refusal.
+
+**Driving notes:** block edit dialog label is now "No of rooms" (lower case): `GroupDateChangePage.blockRoomsInput` /
+`GroupBlockRoomingListPage` "No of Rooms" locators time out (the add dialog still matches). The API JWT rotates every few minutes:
+re-capture headers from a live request on 401 (the stored `token` in sessionStorage is not the Bearer value). Re-capturing by
+opening the eye/watch Availability modal leaves it stacked over open dialogs unless you wait for `app-availability-enquiry` before
+Close; the Quick Access offcanvas closes with its `mdi-close` button. Copy Group "Add Group" dates: set through
+`date-control input[type=hidden]._flatpickr.setDate(v, true)`. Member stay edit with rate WKRO asks "System Rate has been changed to
+0…" and "The new agreed rate is zero…": answer Yes to both. `CreateRoomingList` takes an array of rows (`no_Of_Rooms`, `adult`,
+`domicile_Code`); `GroupReservationActions/CancelReservation` = `{group_Id, cancelReason, remarks}`; `GroupCheckIn` via More.
+`openGroup()` returns early when the page is already on that group, so a "reopened" group can show stale dates (useful for
+two-user stale tests, misleading otherwise).
+
+### Group Block path run (verified 2026-12-23, CDP probes, CR01 + CR02)
+
+Bug list: `testcases/BDAR_GRP_CR01-CR02_Group-Block-Path_Bug-List_2026-12-23.md`. Window 16-31 Aug 2027 (+ year end, horizon), all restored.
+- **Add dialog** (`app-group-block-input`): Room Type smart dropdown (already-blocked types are removed; EXK/EXT offered with 0 rooms),
+  "No of Rooms" + "Adult" (`numeric-input` max 999), Generate dates, Save, Save & Add New (works now, resets type and rooms), Close.
+  Row cells: date, dialog availability, rooms `input[type=number]`, picked up, adults input. Type values with `pressSequentially`
+  (`fill('e')` throws on number inputs).
+- **DEFECTS:** a new line accepts a negative night (-3 adds 3 phantom rooms and makes `GetGroupProforma` fail with a raw tinyint
+  overflow 500 for every user); the header No of Rooms strips characters (1.5 -> 15 rooms!, -1 -> 1, e5 -> 5, 1000 -> 100); the
+  pencil dialog sends no request on open, so after another user moves the group it writes the old nights (hidden night); a stale
+  dialog silently re-creates a block another user deleted; Delete on a fully picked-up block says "Data Deleted Successfully.".
+- **Correct:** multi-night edit is atomic (one night over -> 866, nothing saved), Validate Availability (`check_Only_Avl: Y`) never
+  commits, View Availability = grid, Auto Release keeps picked-up rooms, horizon edge refused whole, a block can use Over Booking and
+  then the overbooking can't be lowered below it (2761).
+- **Availability Management:** the Revise reset ("To reset save as 0") is now blocked by the client ("Booking Level Cannot be 0").
+  Remove an overbooking with `MgrFunctions/Availability/Update_RoomTypeAvailability` `{roomType_Restrictions:{room_Type, rate_Code:"",
+  date, booking_Level:0, min_Los:0, max_Los:0, close_Indicator:"N", can_Set_Los:false, reviseBookingLevel:true, min_Booking_Days:"0",
+  max_Booking_Days:"0", Apply_On_All:""}, dates:["YYYY-MM-DD"]}`. When a revision exists the Revise checkbox opens already ticked
+  (click only if unchecked). `openAvailabilityManagement()` doesn't reopen the filter on the same screen: use toolbar Filter.
+- Eye/watch grid date: filter icon → "Filter" modal (`app-availability-enquiry-filter`, Date From = `date-control[formcontrolname=fromDate]`;
+  type DD/MM/YYYY into the visible input + Enter, flatpickr `setDate` doesn't update the form) → Apply; the grid takes ~10 s to reload.
+- Probe pitfall: header re-capture through the Quick Access panel can stack offcanvas panels over the page; close them with
+  `.offcanvas.show button.btn-close` (last) before any UI action.
+
+### Rooming List path run (verified 2026-12-23, before and after the QC patch, CDP probes, CR01 + CR02)
+
+Bug list: `testcases/BDAR_GRP_CR01-CR02_Rooming-List-Path_Bug-List_2026-12-23.md`. Window 16-31 Aug 2027, restored.
+- **Entry form** (`app-roominglist-input`): Last/First Name, Title, Arrival/Departure (`date-range-control`, prefilled with the whole
+  group stay), Room Type (read-only), Room No picker, Pax `room-and-pax-selection-dropdown` (Rooms/Adults/Youth/Children steppers;
+  Rooms is silently capped at the free block rooms), Pay By, Domicile Code, Rate Code (read-only), Manual Rate, Keep Rate; buttons
+  **Ok** (new entry) or **Update** (row pencil = Edit). Rows: name inputs, two `date-control` cells, pencil, sharer icon
+  (`i.mdi-account-plus-outline` → "Sharers", `app-sharers-input`: needs `domicile` + `pay_by` smart dropdowns and the two time
+  inputs; `GuestReservationSectional/CreateSharerReservation`), Leader switch. Save re-sends every CF row.
+- **Fixed after the 23/12 patch:** a sharer on a fully picked-up block saves (no 7005).
+- **Defects:** Import Excel of an existing member (Guest_Id filled) → raw 500 "Index was out of range" with a .NET stack trace and
+  the server source path; in a mixed file the row is silently dropped. Inline dates outside the group / dep < arr are cleared
+  silently, Save → raw "One or more validation errors occurred." (still after the patch). "Show CX/NS also" needs the refresh icon.
+  Sharer past the group → misleading 742. One row with more rooms than free (API) → generic 207.
+- **Correct:** 0-room night refusal (7005), room-number checks 822 / 614 / 215, batch all-or-nothing, rooming-list member extension
+  into a 0-room night refused (Guest Management path grows the block instead), cancelled rows not reinstated by a stale Save,
+  Dummy List = normal CF member.
+- Import file: sheet "Group RoomingList" (Guest_Id, Last_Name, First_Name, Title, Room_Type, Arrival, Departure, Adult, Youth, Child,
+  Pay_By, Rate_Code, Domicile, Status); write date cells as numbers with `z: 'dd/mm/yyyy'` (Excel serial 46616 = 17/08/2027).
+  Dialog `app-import-template`: `input#fileDropRef` → Upload → `ReservationActions/Upload_ReservationTemplate`, result grid in the dialog.
+- After a QC patch both sessions get 401: log in again (restart the CDP session); group data survives.
+
+### Guest Management path run (verified 2026-12-23/24, CDP probes, CR01 + CR02)
+
+Bug list: `testcases/BDAR_GRP_CR01-CR02_Guest-Management-Path_Bug-List_2026-12-24.md` (sheet IDs CR/MR/CN/SH of `Availablity.xlsx`).
+Window Oct 2027 + 27/12/2027-05/01/2028 + BD week, all restored.
+- **REGRESSION, critical:** the save (`CreateReservation`) no longer re-checks availability. A user who passed Next while the last room was
+  free can save after another user sold it (TBP: CR02 saved, CR01 saved 15 s later -> -1). On 2026-11-30 the late save got 7629.
+  Test it with a barrier: both users wait at "Confirm & Continue" (file flag) and click together, or hold one user at that step.
+- **Fixed:** move across sold-out nights (CR03 BUG-01); 10-room booking (no PK error).
+- **Open:** sharer outside the main guest's dates -> generic "Status = (10)" (but adding inside + extending works); no occupancy check
+  for sharers (4 adults in a 3-adult room); Hold has no Confirm; 2028 stay -> Next silent; waitlist / cancelled More -> Cancel dead;
+  member extension / type change from Guest Management still grow the group block (BUG-04/05 of 22/12).
+- **Flows (this build):**
+  - Day use: the New Reservation range field stores a single date (`2027-10-23`), so `FutureReservationAvailabilityPage.setStayDates`
+    throws for arrival = departure. Override it in the scenario.
+  - Hold: "Reservation Release Date" modal → flatpickr → Ok.
+  - Waitlist: Confirm button → swal "Are u want to Confirm these Guests.?" → `ReservationActions/WLToCF_Reservation`.
+  - Copy Details / Recreate: Quick Reservation "Being copy From <id>" → Confirm & Continue → letter No → "Copy Options" → Ok →
+    `GuestReservation/CopyReservation`. Recreate into a sold-out room is refused at `CreateReservationTemp` (7629).
+  - Cancel: stay page red Cancel → "Cancel Reservation" (reason `<select>` + Remarks) → Ok.
+  - API cancel of a whole booking: `{account_Id:"0", confirmation_No, get_By_Confirmation_No:"Y", reserve_Status, reason_Code, remarks,
+    retention_Amount:0}`. `account_Id` must be a STRING, or the call fails with 400 "The Account_Id field is required".
+  - Sharers: stay page → Sections → Sharers → "Sharer Details" (`app-data-grid`, select = `[data-col-field="__dg_select__"]
+    [data-row-index=n] input`) → ⊕ → `app-sharers-input` (lastname, arrival_date ×2, departure_date, departure_expected, times,
+    domicile, pay_by) → Save → `GuestReservationSectional/CreateSharerReservation`. Delink → `ReservationActions/DelinkSharer`.
+  - Link Group: More → Link Group → "Advance Search" (`label[for=all]` → Search → `input.search` → `i.mdi-arrow-right-bold`) →
+    `ReservationActions/LinkDelinkGroup`; refusals 23084 (arrival) / 23085 (departure).
+  - Check-in: stay page Checkin → `/DC/` → Next → Assign Room (`button.room-btn`, statuses like "111 IN VA") → Checkin → swal
+    "Encoder No. is not set…" → `ReservationCheckin/Checkin_MultiReservations`. Domicile is required (300). A future arrival asks
+    "…arrival is not today. Do you want to Continue?" (early check-in moves the arrival to today).
+  - In-house stay edit: the arrival inputs are disabled, so change only the departure.
+  - Room Transfer: radios `label[for="R|P|FrmtrnsferRadio"]` → New Room Type ng-select → Next → room row `td.roomnohdr` ("234 [IN]")
+    → Next → Transfer Reason ng-select → Transfer Room → "Do you want to make the room Dirty?" → `ReservationActions/RoomTransfer_Update`.
+  - Cancel Checkin: dialog `app-cancelation-reason` with ng-select (option "CXCI No Reason Specified") → Ok →
+    `ReservationActions/CancelCheckin_Reservation`.
+  - Checkout: More → View Cashiering (Validate Password the first time) → Cashiering ⋮ → Process Checkout → `/DO/` → "Account not
+    balanced" → Settlement → tile CASH → **Next** → Reference → Settle → Checkout.
+- **Reservation lookup API:** `FrontDesk/Advance/GetAdvanceSearchData` with `confirmation_No`, `quick_Button_Ind: ""`, `table_Ind: "A"`
+  lists every stay with its status (CF/HO/WL/IH/CX/CO) and `sharer_Seq_No`.
+- **Environment events:** sessions were dropped once (re-login over CDP); QC2 returned 500/timeouts for ~10 min at midnight, after which
+  the old tokens gave 401 (capture fresh headers from a UI request); `app-root` stays aria-hidden after swals: remove the attribute
+  before `getByRole` lookups.
+
+### Guest Management run, user CR01 alone (verified 2026-12-24, CDP probes, two tabs of one CR01 login)
+
+Bug list: `testcases/BDAR_GM_CR01_Guest-Management-Availability_Bug-List_2026-12-24.md` (evidence folder next to it). Window Nov 2027
+(flat, rate WLKRO 0.00), restored exactly. CR01 allows a second tab via `window.open(location.href)` as the second clerk.
+- **Still open:** last room sold twice for Confirm AND Hold (save never re-checks); the same race on a stay-editor Update is refused 7629.
+- **NEW: sharer room type split.** Stay pencil → Room Type on a sharer (or on the main guest) saves, both stays keep the same
+  `sharer_Seq_No`, and availability deducts two rooms (one per type). Link refuses a different type with 7957 "Room Type does not
+  match with the Joiner", so the editor bypasses that rule.
+- **NEW:** `CancelationReservation` can answer 400 with a raw SQL deadlock text ("…chosen as the deadlock victim. Rerun the transaction.
+  (500)"); a retry works. Copy Details of a CF booking also says "has been hold successfully". Sharer Link → Guest Search opens with the
+  "Expected Arrival (Today)" quick search applied (click it to toggle off).
+- **Fixed now:** second room transfer without refresh sends the right `from_Room_No`; move across a sold-out night saves.
+- **Correct:** Assign Room lists due-out rooms ("231 IN OC") and saves them, but check-in is refused 2744 "Room is not Vacant.";
+  in-house stay editor disables Room Type / Rate Code; 10 adults → only types that hold 10 are listed.
+- **Flows on this build (2026-12-24):** Guest Management and New Reservation share the route `…/FDSK_QWGST01`; the Quick Reservation
+  panel is `ngb-modal-window.wish-floating-panel` (NOT `.offcanvas`). Typing the Last Name opens a second floating panel "Advance
+  Search" a moment later: close it (its Close button) before touching the dropdowns. Market Segment / Business Source / Payment Method are
+  smart dropdowns inside `#MKTS` / `#BSRC` / `#PYMD`; options are `[id^="<sdd-control id>-listbox-opt-"]` and are virtual (type into the
+  `Search...` input for options further down, e.g. Domicile "India"). Room grid: `tr` with `th h5` = type name, `button[aria-label="Add
+  room"]`. Success panel has a Back button whose text needs a regex (`/^\s*Back\s*$/`). Stay editor dates: click the input, Ctrl+A, type
+  `dd/mm/yyyy`, Enter (setting `_flatpickr.setDate` leaves Expected Arrival stale → 7043). The flatpickr calendar covers the Room Type
+  dropdown: click the modal title first. Room Transfer radios are `label[for="R|P|FrmtrnsferRadio"]`; New Room Type is an ng-select.
+  Guest search API: `FrontDesk/Advance/GetAdvanceSearchData` with `room_No` finds the occupants of a room.
+- **Driving notes:** another session's cleanup closed the browser once; this run used port 9447 and a script name without `session.ts`.
+  On this machine 127.0.0.1:9341 belonged to another session's Chrome while ours listened on [::1]:9341: check `/json` on both.
+
+### Group Management path run, user CR03 (verified 2026-12-26, CDP probes, two tabs of one CR03 login)
+
+Bug list: `testcases/BDAR_GRP_CR03_Group-Management-Availability_Bug-List_2026-12-26.md` (28 bugs, evidence folder next to it).
+Business date **26/11/2026**. Window 01-21/12/2027 (flat: DMK 90, DMT 17, DPS 16, DSK 102, DST 34, HDC 2, OBC 39, PRK 4, RYS 1...)
++ 26-28/11/2026, both restored exactly. CR03 password = CR01's (users.xlsx second block, column after the username cell).
+- **Fixed:** negative night on a new line → 895 "Block Count cannot be less than 0."; panel ⋮ → Change Room Type now works
+  (`GroupReservation/ShiftRoomType`, "Room Type changed successfully."), but its only field "Room Type From*" is actually the TARGET.
+- **NEW defects:** (1) Save & Add New → success + false "Please Enter Room Type" swal, the table keeps the old rows, and Save after
+  picking another type (no Generate) creates that type's block from the old rows (request still has the old `room_Type_Desc`);
+  (2) hidden block nights (outside the group dates) survive Auto Release and Delete ("Data Deleted Successfully."): extend the group over
+  them to clean up; (3) Release Block On after the arrival is cleared silently and the form posts `release_Block_On: ""` → raw 400;
+  (4) Import Excel members get their OWN confirmation number and 00:00 times ("+" members share the group conf and 12:00);
+  (5) day-use group: a single date in the range field → "Please Fill All *Mandatory Fields..!" (type `d to d`); (6) Link Group search
+  lists cancelled groups (440 on pick). Delete 714 seen on lines with Adult-0 nights and once after extend/shorten/extend history
+  (not on a single extension): workaround No of Rooms 0 → Update to all dates → Update → Delete.
+- **Re-confirmed open:** Copy Group duplicates the source (failed 866 "{0}" copy → duplicate with 1 room on EVERY type incl. the source's
+  hidden nights; successful copy → duplicate + copy without block); stale dialog writes a dropped night; stale dialog re-creates a deleted
+  block; Group Details stale Save reverts dates; member extension past departure → hidden nights never released; member type change →
+  auto block line left behind; same new line in two tabs → both success; "No of Rooms" 1.5→15 / −1→1 / e5→5 / 1000→100; decimal/empty
+  night raw 400; PRK Adults 9 saved; rooming-list stepper over a full night → 207; inline date cleared → raw 400; import of an existing
+  member → raw 500 with stack trace; Show CX/NS needs refresh; delete on a fully picked block "success"; group checkout leaves the stored block.
+- **Driving notes (this build):** New Group form = `ngb-modal-window` with `app-smart-dropdown[formcontrolname=...]` (`rate_grp_master`,
+  `market_segment`, `business_source`, `member_domicile`); options are `[role=option]`, and typing "India" lists "British Indian Ocean
+  Territory" FIRST (pick `/^\s*India\s*IN\s*$/`). Range input `input[placeholder="Select Date Range"]:visible` (type `dd/mm/yyyy to dd/mm/yyyy`
+  + Enter). Group Block ⊕ = `card-control` with h5 "Group Block" → `.card-header-button button`. Block panel pencil
+  `.accordion-header a:has(i.mdi-pencil)`, ⋮ = `i.mdi-dots-vertical` (Auto Release / Change Room Type / Dummy List / Rate Plan). Edit dialog label
+  is "No of Rooms" again (capital R). Rooming list: panel "+ Rooming List" → dialog `button:has(i.mdi-plus-circle)` → entry (first visible input =
+  Last Name, prefilled with the group name) → Ok → Save; pax steppers `room-and-pax-selection-dropdown .input-step button.plus`. Member stay
+  room-type pick fires "System Rate has been changed…" immediately (answer Yes before Update). Confirm swal texts without "?" (Delink "Do you
+  want to delink the guest from the group.", Checkin Group "Are you Sure You Want To Checkin") still need Yes.
+- **Probe technique:** the JWT rotates every few minutes; instead of re-capturing via the eye/watch panel (blocked by open modals), patch
+  `XMLHttpRequest.prototype.setRequestHeader` in the page once (store the latest Authorization/authcode/propkey/... in `window.__hdr`) and use
+  those in `page.evaluate(fetch)`. Second clerk = `window.open(location.href)`; tag tabs with `window.__tab` because CDP page order changes.
+  `GetGroupBlock` `block[]` = panel nights, `summary[]` = Block Summary card (shows hidden nights). `GetAdvanceSearchData` needs `property_Id: 'BDAR'`.
+
+### Group Management path run, user CR01 (verified 2026-12-28, CDP probes, four tabs of one CR01 login)
+
+Bug list: `testcases/BDAR_GRP_CR01_Group-Management-Availability_Bug-List_2026-12-28.md` (31 open, 4 new). Business date still 26/11/2026,
+window Dec 2027 + 26-30/11/2026 restored exactly.
+- **NEW:** (1) cancelled group → More → **Re-Checkin Group** has no arrival check: a Dec 2027 group becomes IN-HOUSE, takes blocks, and Process
+  Checkout then stores departure = business date < arrival (normal Checkin Group is refused with 342); (2) cutting group dates into a pick-up
+  now answers raw SQL "Transaction count after EXECUTE…(500)" instead of 7668/7669 (nothing saved); (3) `Get_AvailabilitySummary` deadlock,
+  once; (4) the last panel's ⋮ menu opens below the visible page.
+- **Still open:** all of the 26/12 list except G-19 (stepper stopped at the free count: not reproduced).
+- **Change Room Type (`ShiftRoomType`) rules:** merges into an already blocked type, 866 when the target is short (atomic), menu item hidden
+  once the line has pick-ups, and 749 from a stale dialog.
+- Moving a group to other dates drops the whole block to 0 rooms. DeLink works on day-use groups. Cancelled / checked-out groups have no block ⊕.
+- **Driving notes:** the Group Details form stays open after Save (Close it before the next step); after an Inhouse / Checked-out legend go through
+  Dashboard before searching other groups; the Rooming List "Refresh" tooltip can cover "+" (JS-click it). Several tabs of one login can run
+  probes in parallel when each has its own group and dates.
+
+### Group modify path run, user CR01 (verified 2026-12-30, CDP probes, four windows of one CR01 login)
+
+Bug list: `testcases/BDAR_GRP_CR01_Group-Modify-Path_Bug-List_2026-12-30.md`. Business date still 26/11/2026. Windows 01-28/12/2027,
+10-24/01/2028, 01-14/02/2028 restored exactly.
+- **NEW:** (1) HIGH: shortening only the SHARER (leaves earlier or arrives later) in the rooming list drops `picked_Up` to 0 on the nights the
+  main guest still has, and books the room again as `bookedFit` (single RYS went to -1). Over-pick-up stays refused (7005). Saving the
+  rooming list again without changes repairs it. Shortening the main guest or cancelling him is fine. (2) First row of each
+  `CreateRoomingList` save gets a rounded agreed rate (462.53 -> 463.00, billed). (3) Keep Rate off is sent (`keep_Rate:false`) but not stored;
+  Manual Rate / Agreed Rate are disabled for CR01. (4) Opening Group Management in 4 tabs at once -> raw PK error `pk_prm_user_activity_logs`.
+- **Fixed:** a day-use group accepts a single date (was G-27). **Still open:** raw 500 on cutting into a pick-up (day use: 7669), hidden nights
+  after a member extension (cleanup: extend the group over them, then shorten), inline date cleared, sharer past the stay 742.
+- **Rates with a price on BDAR:** CBIF 462.53 and CBSH 277.18 (same single and double) on DMK / DMT only, Dec 2027 to Feb 2028. RYS + CBIF -> 615. A group rate
+  change moves the block's Rate Plan and postings, not existing members. Read the Bill Summary a few seconds after a save: it shows 0.00 while loading.
+- **Driving notes:** open extra tabs with `window.open(url, name, 'popup,width=1600,height=900')`. Background tabs of one window render at ~2 fps
+  and make every click slow or time out. Four parallel windows work, but stagger navigation. `RateList_Get` takes 2-25 s: don't scan all 135 codes.
+  FIT vs group split: `Sidebar/Get_AvailabilityDetail {numberOfDays, from_Date, room_Type}` -> `bookedFit` / `bookedGrp`.
+- **Modify Group Members dialog** (verified 2026-12-30): open the block panel, tick rows (`tbody input.col-chkbox`) -> bottom bar **Modify** ->
+  `app-group-block-modify`: Room Type ng-select + radios `#chrd1` Shift Dates By / `#chrd2` Make Arrival and Departure Dates As / `#chrd3`
+  Manual Rate -> `GroupReservation/Update_GroupMembers` (`mode_Ind` S|M|R, `shift_Days`, `date_arrive`, `manual_Rate`, `change_Rate`).
+  Defects (M-05..M-12): after a room type change the future postings are frozen (1 night still charged 3); S / M saves (even shift 0) and a
+  type change answered No reset the manual rate to 0; a type change also blocks the group's DEPARTURE night (hidden, in Block Summary only; 866 if
+  that night is sold); main-only or sharer-only change splits the shared room; two guests + Room Type, or main + sharer + dates -> 7092;
+  expected dates stay old -> 7043 / 7044 in Stay Details; minus sign dropped. Works: single-guest dates in the group, 886 outside it (atomic).
+  Cleanup: cancel members, extend the group by 1 day, delete the lines (714 -> set 0 first), cancel the group.
+- **Session script:** run the ts-node login script with `TS_NODE_COMPILER_OPTIONS='{"module":"commonjs","moduleResolution":"node"}'` (else error 5109).
+
 ## Business date
 
 Footer text: `Property Id: WEBMI,  User Id: …,  Shift: 1,  Business Date: 02/10/2026`
@@ -835,3 +1579,44 @@ Length of Stay, Booking Days, Apply to all room types). Full details and quirks 
    (read it from the UI) so the test is re-runnable.
 4. Log a per-day table (base → expected → actual), then `expect(actualArray).toEqual(expectedArray)`.
 5. End with a cleanup/reset step so shared QC data returns to its original state.
+
+### New Reservation screen without timer, user SACH (verified 2026-12-23/24, CDP probes, two tabs of one login)
+
+Bug list: `testcases/BDAR_GM_SACH_NewReservation_Availability_Bug-List_2026-12-24.md`. Window Sep 2027 (flat), restored.
+- **Build:** New Reservation is a full page `…/SystemSetup/FDSK_QWGST01` (Stay Details + Guest Preferences → Next → room-type grid with
+  Filter/Refresh → + → Next → Quick Reservation panel, **no "Availability release" timer**). Next calls `TempReservation_Release`
+  (answers "Code Already Exists" even on success) and `CreateReservationTemp`, which only validates (7629 on a stale grid) and takes nothing.
+- **Room-type names changed on BDAR:** DMK = Classic Pool King, DMT = Classic Pool Twin, DPS = Ambassador Suite, DSK = Superior Park King,
+  DST = Superior Park Twin, HDC = Accessible Room (2), RYS = **Presidential Suite** (1, was "Al Bahar Suite"), TBP = Two Bed Residence
+  Signature (1). `S.plus()` matches the name, so old scripts with "Al Bahar Suite" fail "no row".
+- **Same regression as the CR01/CR02 run above, wider:** save doesn't re-check the type count, also for a multi-room booking (2 HDC saved
+  onto 1 free → −1), a **Hold**, and **Recreate** (`CopyReservation`). Checked correctly: Next (7629), the stay-pencil type pick
+  (`ValidateRateAvailability` 7629), saved-stay date change (7629), WL → Confirm (7629), same room number at save (822).
+- Other: Recreate success text always says "has been hold successfully"; More on a just-cancelled booking still lists Cancel until reopened;
+  panel left open 10 min still saves; Close + Next again leaks nothing; double-click Confirm & Continue saves nothing (single click saves once).
+- **Driving notes:** SACH allows ONE login (a second browser login logs out the first): for a second clerk, open a tab from the logged-in
+  page with `window.open(location.href)` (sessionStorage is copied). A swal in a background tab keeps its "No" button disabled: call
+  `page.bringToFront()` before saving in that tab. The API token renews silently, so saved headers go 401 after a while: wait for the next
+  `Notifications/Load_Notifications` poll (~20 s) and take its headers. Eye/watch widget: Filter → Date From (flatpickr) → Apply reads any
+  month. `CancelationReservation` per stay `{account_Id:"<guest id>", confirmation_No:"", get_By_Confirmation_No:"N", reserve_Status,
+  reason_Code:"CHPL", remarks, retention_Amount:0}`; Holds still need the UI (API 400 "Guest is not the Confirmed/…").
+
+#### Retest the same afternoon (verified 2026-12-24 ~13:00–15:30, SACH, Oct 2027, restored)
+Bug list: `testcases/BDAR_GM_SACH_NewReservation_Retest_Bug-List_2026-12-24.md`.
+- Save-time overbooking still open; **Copy Details** (`CopyReservation`) overbooks too (opened while 1 HDC left, other clerk took it, copy saved → −1).
+  Copy/Recreate success text says "hold" for a CR booking. Copy Details of an already sold-out type → 7629 at open.
+- **Checked correctly, even under a race:** `WLToCF_Reservation` (two tabs 72 ms apart → second 7629), saved-stay
+  `Update_GuestStayDetails` (stale dialog after the other clerk sold the room → 7629). Saved-stay edits take a `Commons/PmsLocking/LockRecord`.
+- Waitlist now has NO Cancel at all (only Confirm button; More = Copy Details / Link Group / View Cashiering). API cancel with
+  `reserve_Status:"WL"` works. The UI cancel of a Hold sends `reserve_Status:"CF"` and succeeds.
+- Panel (Quick Reservation) stay pencil: a date change onto a sold-out night → `ValidateRateAvailability` 7629, then Update is hidden
+  and the ↻ button only resets the dates. A valid departure change saves the new dates but leaves Expected Departure Date and the cart
+  on the old date and fires `GetBillingSummary` 400 "Please Enter Rate Code (236)".
+- Saved stay pencil → Rooms & No. of Guest: Adults **+** has no max (6 adults saved in DMK, `max_Pax_Count` 3); each + raises the
+  "System Rate has been changed" swal. `Update_GuestStayDetails` intermittently 400 with a raw SQL deadlock message.
+- First page: 6 adults filters the grid to types with `max_Pax_Count` ≥ 6 (RYS, TBC). Past dates are emptied silently and the grid
+  opens on business date + 1; `31/02/2027` rolls to 02/03; a reversed range is swapped.
+- Hold release-date flatpickr accepts only business date … arrival; anything else is emptied → "Please Fill All *Mandatory Fields..!".
+- Day use (arrival = departure) on day D blocks an overnight D→D+1 of the same last room, not D−1→D.
+- Driving: snippets from the morning run (lib.js / prep.js / save.js / openres.js / cancel.js) still work; after Last Name the
+  "Advance Search" side panel can open late and block Confirm & Continue: call `S.closeAdv()` again right before saving.

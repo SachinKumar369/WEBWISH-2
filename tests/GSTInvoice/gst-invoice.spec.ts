@@ -6,6 +6,7 @@ import { CheckInResult, GstGuestReservation, GstReservationPage } from '../../sr
 import { GstBillingDetailsPage } from '../../src/pages/GSTInvoice/GstBillingDetailsPage';
 import { GstCashieringPage, PostChargeResult, SettlementResult } from '../../src/pages/GSTInvoice/GstCashieringPage';
 import { CheckoutResult, GstCheckoutPage } from '../../src/pages/GSTInvoice/GstCheckoutPage';
+import { CreditVoucherResult, GstCreditVoucherPage } from '../../src/pages/GSTInvoice/GstCreditVoucherPage';
 import {
   BusinessDateInvoices,
   CancelEInvoiceResult,
@@ -54,6 +55,15 @@ interface GstInvoiceState {
   reissuedInvoice: ListedGstInvoice | null;
   /** E-invoice generated for the re-issued invoice. */
   reissuedEInvoice: GenerateEInvoiceResult | null;
+  /** Credit voucher raised in Cashiering against the re-issued invoice. */
+  creditVoucher: CreditVoucherResult | null;
+  /** The credit voucher as listed in Gst Invoices (full number, e.g. "WEBCV16"). */
+  listedCreditVoucher: ListedGstInvoice | null;
+  creditVoucherEInvoice: GenerateEInvoiceResult | null;
+  creditVoucherCancel: CancelEInvoiceResult | null;
+  /** Credit voucher the app re-issued after the e-invoice cancel (next voucher number, NON list). */
+  reissuedCreditVoucher: ListedGstInvoice | null;
+  reissuedCreditVoucherEInvoice: GenerateEInvoiceResult | null;
 }
 const state: GstInvoiceState = {
   password: '',
@@ -72,6 +82,12 @@ const state: GstInvoiceState = {
   eInvoiceCancel: null,
   reissuedInvoice: null,
   reissuedEInvoice: null,
+  creditVoucher: null,
+  listedCreditVoucher: null,
+  creditVoucherEInvoice: null,
+  creditVoucherCancel: null,
+  reissuedCreditVoucher: null,
+  reissuedCreditVoucherEInvoice: null,
 };
 
 /** Status badge of a checked-out stay. */
@@ -109,7 +125,15 @@ async function getSharedSession(browser: Browser): Promise<{ context: BrowserCon
  * GST_INV_014  Filter → Non-generated e-invoices → the folio is re-invoiced under the next number (cancelled + 1), same
  *              account id
  * GST_INV_015  select the re-issued invoice → Generate E-Invoice → keep Online → Ok → success; gone from the NON list
- * GST_INV_016  Filter → Generated e-invoices → the re-issued invoice is listed (dialog left open for the next steps)
+ * GST_INV_016  Filter → Generated e-invoices → the re-issued invoice is listed
+ * GST_INV_017  close the dialog → guest's Cashiering → ⋮ → Invoice/Credit Voucher → credit a charge line of the re-issued
+ *              invoice in full → Generate Credit Voucher → new voucher number with negative allowance lines
+ * GST_INV_018  Accounting → Gst Invoices → business date → the credit voucher (type CI) is in NON → Generate E-Invoice
+ *              Online → success; gone from NON
+ * GST_INV_019  Generated e-invoices → the credit voucher is listed → Cancel Invoice → success; gone from GEN
+ * GST_INV_020  the cancelled voucher is under Cancelled e-invoices (type CX); NON holds the re-issued voucher
+ *              (voucher number + 1, type CI, same account id)
+ * GST_INV_021  generate the e-invoice of the re-issued voucher → gone from NON, listed under GEN (cancelled one is not)
  *
  * The guest ends CHECKED OUT with an invoice number in `state.invoiceNo` for the steps that follow.
  */
@@ -119,7 +143,9 @@ test.describe.serial('GST Invoice - guest, check-in, billing details and charge 
       logger.info(
         `GST invoice guest: ${state.propertyCode} reservation ${state.guest.confirmationNo} (${state.guest.lastName}), ` +
           `${state.checkout ? 'checked out' : 'NOT checked out'}, invoice ${state.invoiceNo || '-'}` +
-          `${state.reissuedInvoice ? `, re-issued invoice ${state.reissuedInvoice.invoiceNo}` : ''}`
+          `${state.reissuedInvoice ? `, re-issued invoice ${state.reissuedInvoice.invoiceNo}` : ''}` +
+          `${state.creditVoucher ? `, credit voucher ${state.creditVoucher.voucherNo}` : ''}` +
+          `${state.reissuedCreditVoucher ? `, re-issued credit voucher ${state.reissuedCreditVoucher.invoiceNo}` : ''}`
       );
     }
     if (process.env.KEEP_BROWSER_OPEN === 'true' && sharedPage && !sharedPage.isClosed()) {
@@ -501,6 +527,165 @@ test.describe.serial('GST Invoice - guest, check-in, billing details and charge 
       expect(await gstInvoicesPage.findInvoice(state.invoiceNo), `Cancelled invoice ${state.invoiceNo} in the GEN list`).toBe(false);
       logger.info(
         `✅ Reservation ${state.guest!.confirmationNo}: invoice ${state.invoiceNo} cancelled, re-issued ${invoiceNo} has a generated e-invoice`
+      );
+    });
+  });
+
+  test('GST_INV_017: Generate a credit voucher against the re-issued invoice', async ({ browser }) => {
+    test.setTimeout(5 * 60 * 1000);
+    test.skip(!state.reissuedInvoice, 'No re-issued invoice found by GST_INV_014');
+    const { context, page } = await getSharedSession(browser);
+    const gstInvoicesPage = PageFactory.create(page, context, GstInvoicesPage);
+    const cashieringPage = PageFactory.create(page, context, GstCashieringPage);
+    const creditVoucherPage = PageFactory.create(page, context, GstCreditVoucherPage);
+    const invoiceNo = state.reissuedInvoice!.invoiceNo;
+    const chargeCode = state.data!.creditVoucher.chargeCode;
+
+    await test.step('Step 1: Close the Gst Invoices dialog → open the guest → View Cashiering', async () => {
+      if (await gstInvoicesPage.isInvoicesDialogOpen()) await gstInvoicesPage.closeInvoicesDialog();
+      await cashieringPage.openCashiering(state.guest!.confirmationNo, state.password);
+    });
+
+    await test.step(`Step 2: ⋮ → Invoice/Credit Voucher → invoice ${invoiceNo} → tick ${chargeCode || 'first line'} → Generate Credit Voucher`, async () => {
+      await creditVoucherPage.openCreditVoucherCard();
+      state.creditVoucher = await creditVoucherPage.createCreditVoucher(invoiceNo, chargeCode);
+    });
+
+    await test.step('Step 3: Verify the new credit voucher', async () => {
+      const cv = state.creditVoucher!;
+      expect(cv.message).toBe(SUCCESS_MESSAGE);
+      expect(cv.voucherNo, 'Credit voucher number').toMatch(/^\d+$/);
+      if (chargeCode) expect(cv.chargeCode, 'Credited charge').toBe(chargeCode);
+      expect(cv.accountId, 'Account id of the voucher').toBe(state.reissuedInvoice!.accountId);
+      expect(cv.voucherLines.length, 'Lines of the credit voucher').toBeGreaterThan(0);
+      for (const line of cv.voucherLines) {
+        expect(line.amount, `${line.chargeCode} is a credit`).toBeLessThan(0);
+        expect(line.reference, `${line.chargeCode} refers to invoice ${invoiceNo}`).toMatch(new RegExp(`RV\\*${invoiceNo}$`));
+      }
+      expect(cv.voucherLines.map(l => l.amount), `A line credits the full ${cv.creditAmount}`).toContain(-cv.creditAmount);
+      logger.info(`✅ Credit voucher ${cv.voucherNo} raised against invoice ${invoiceNo} (${cv.chargeCode} ${cv.creditAmount})`);
+    });
+  });
+
+  test('GST_INV_018: Generate the e-invoice of the credit voucher', async ({ browser }) => {
+    test.setTimeout(5 * 60 * 1000);
+    test.skip(!state.creditVoucher, 'No credit voucher from GST_INV_017');
+    const { context, page } = await getSharedSession(browser);
+    const gstInvoicesPage = PageFactory.create(page, context, GstInvoicesPage);
+    const { voucherNo, accountId } = state.creditVoucher!;
+
+    await test.step('Step 1: Accounting → Gst Invoices → double-click the business date (non-generated list)', async () => {
+      await gstInvoicesPage.openGstInvoices();
+      await gstInvoicesPage.openBusinessDateInvoices();
+      expect(await gstInvoicesPage.getInvoiceFilterType()).toBe('NON');
+    });
+
+    await test.step(`Step 2: Credit voucher ${voucherNo} is listed as a credit invoice (CI) of account ${accountId}`, async () => {
+      state.listedCreditVoucher =
+        gstInvoicesPage.findInvoicesOfAccount(accountId, '', ['CI']).find(i => i.invoiceNo === voucherNo) ?? null;
+      expect(state.listedCreditVoucher, `Credit voucher ${voucherNo} (type CI) in the NON list`).not.toBeNull();
+    });
+
+    await test.step('Step 3: Select the credit voucher → Generate E-Invoice → keep Online → Ok', async () => {
+      const fullNo = state.listedCreditVoucher!.fullInvoiceNo;
+      await gstInvoicesPage.selectInvoice(fullNo);
+      state.creditVoucherEInvoice = await gstInvoicesPage.generateEInvoice('Online');
+      expect(state.creditVoucherEInvoice.preselectedMode, 'Online is pre-selected').toBe('Online');
+      expect(state.creditVoucherEInvoice.invoiceNos, 'Numbers sent for generation').toEqual([voucherNo]);
+      expect(state.creditVoucherEInvoice.popupMessage).toMatch(/E invoice generated successfully/i);
+    });
+
+    await test.step('Step 4: Verify the credit voucher is no longer in the non-generated list', async () => {
+      const fullNo = state.listedCreditVoucher!.fullInvoiceNo;
+      expect(await gstInvoicesPage.getInvoiceFilterType()).toBe('NON');
+      expect(await gstInvoicesPage.findInvoice(fullNo), `${fullNo} in the NON list after generation`).toBe(false);
+    });
+  });
+
+  test('GST_INV_019: Cancel the e-invoice of the credit voucher', async ({ browser }) => {
+    test.setTimeout(4 * 60 * 1000);
+    test.skip(!state.creditVoucherEInvoice, 'No credit voucher e-invoice from GST_INV_018');
+    const { context, page } = await getSharedSession(browser);
+    const gstInvoicesPage = PageFactory.create(page, context, GstInvoicesPage);
+    const fullNo = state.listedCreditVoucher!.fullInvoiceNo;
+
+    await test.step(`Step 1: Generated e-invoices → ${fullNo} is listed`, async () => {
+      expect(await gstInvoicesPage.filterShowInvoice('GEN'), 'Filter type chip').toBe('GEN');
+      expect(await gstInvoicesPage.findInvoice(fullNo), `${fullNo} in the GEN list`).toBe(true);
+    });
+
+    await test.step(`Step 2: Select ${fullNo} → Cancel Invoice`, async () => {
+      state.creditVoucherCancel = await gstInvoicesPage.cancelEInvoice(fullNo);
+      expect(state.creditVoucherCancel.invoiceNos, 'Numbers sent for cancellation').toEqual([state.creditVoucher!.voucherNo]);
+      expect(state.creditVoucherCancel.accountId, 'Account id sent for cancellation').toBe(state.creditVoucher!.accountId);
+      expect(state.creditVoucherCancel.popupMessage).toBe(SUCCESS_MESSAGE);
+    });
+
+    await test.step(`Step 3: Verify ${fullNo} is no longer in the generated list`, async () => {
+      expect(await gstInvoicesPage.getInvoiceFilterType()).toBe('GEN');
+      expect(await gstInvoicesPage.findInvoice(fullNo), `${fullNo} in the GEN list after the cancel`).toBe(false);
+    });
+  });
+
+  test('GST_INV_020: The cancelled credit voucher is re-issued under the next voucher number', async ({ browser }) => {
+    test.setTimeout(4 * 60 * 1000);
+    test.skip(!state.creditVoucherCancel, 'Credit voucher e-invoice not cancelled by GST_INV_019');
+    const { context, page } = await getSharedSession(browser);
+    const gstInvoicesPage = PageFactory.create(page, context, GstInvoicesPage);
+    const { voucherNo, accountId } = state.creditVoucher!;
+    const cancelledFullNo = state.listedCreditVoucher!.fullInvoiceNo;
+    const expectedNo = String(Number(voucherNo) + 1);
+
+    await test.step(`Step 1: Cancelled e-invoices → ${cancelledFullNo} is listed as a cancelled credit (CX)`, async () => {
+      expect(await gstInvoicesPage.filterShowInvoice('CXI')).toBe('CXI');
+      expect(await gstInvoicesPage.findInvoice(cancelledFullNo), `${cancelledFullNo} in the CXI list`).toBe(true);
+      const cancelled = gstInvoicesPage.findInvoicesOfAccount(accountId).find(i => i.fullInvoiceNo === cancelledFullNo);
+      expect(cancelled?.invoiceType, `Type of ${cancelledFullNo} in the CXI list`).toBe('CX');
+    });
+
+    await test.step(`Step 2: Non-generated e-invoices → the voucher is re-issued as ${expectedNo} (cancelled + 1)`, async () => {
+      expect(await gstInvoicesPage.filterShowInvoice('NON')).toBe('NON');
+      const reissued = gstInvoicesPage.findInvoicesOfAccount(accountId, voucherNo, ['CI']);
+      expect(reissued.length, `Credit vouchers of account ${accountId} in the NON list`).toBe(1);
+      state.reissuedCreditVoucher = reissued[0];
+      logger.info(`Credit voucher ${cancelledFullNo} cancelled → re-issued ${state.reissuedCreditVoucher.fullInvoiceNo} (expected ${expectedNo})`);
+      expect(state.reissuedCreditVoucher.invoiceNo, 'Re-issued voucher number = cancelled voucher number + 1').toBe(expectedNo);
+    });
+
+    await test.step('Step 3: The re-issued voucher is shown in the NON list, the cancelled one is not', async () => {
+      const reissuedFullNo = state.reissuedCreditVoucher!.fullInvoiceNo;
+      expect(await gstInvoicesPage.findInvoice(reissuedFullNo), `${reissuedFullNo} in the NON list`).toBe(true);
+      expect(await gstInvoicesPage.findInvoice(cancelledFullNo), `${cancelledFullNo} in the NON list`).toBe(false);
+    });
+  });
+
+  test('GST_INV_021: Regenerate the e-invoice of the re-issued credit voucher', async ({ browser }) => {
+    test.setTimeout(5 * 60 * 1000);
+    test.skip(!state.reissuedCreditVoucher, 'No re-issued credit voucher found by GST_INV_020');
+    const { context, page } = await getSharedSession(browser);
+    const gstInvoicesPage = PageFactory.create(page, context, GstInvoicesPage);
+    const { invoiceNo, fullInvoiceNo } = state.reissuedCreditVoucher!;
+    const cancelledFullNo = state.listedCreditVoucher!.fullInvoiceNo;
+
+    await test.step(`Step 1: Select ${fullInvoiceNo} → Generate E-Invoice → keep Online → Ok`, async () => {
+      if ((await gstInvoicesPage.getInvoiceFilterType()) !== 'NON') await gstInvoicesPage.filterShowInvoice('NON');
+      await gstInvoicesPage.selectInvoice(fullInvoiceNo);
+      state.reissuedCreditVoucherEInvoice = await gstInvoicesPage.generateEInvoice('Online');
+      expect(state.reissuedCreditVoucherEInvoice.invoiceNos, 'Numbers sent for generation').toEqual([invoiceNo]);
+      expect(state.reissuedCreditVoucherEInvoice.popupMessage).toMatch(/E invoice generated successfully/i);
+    });
+
+    await test.step(`Step 2: ${fullInvoiceNo} is gone from the non-generated list`, async () => {
+      expect(await gstInvoicesPage.findInvoice(fullInvoiceNo), `${fullInvoiceNo} in the NON list after generation`).toBe(false);
+    });
+
+    await test.step(`Step 3: Generated e-invoices → ${fullInvoiceNo} is listed, ${cancelledFullNo} is not`, async () => {
+      expect(await gstInvoicesPage.filterShowInvoice('GEN')).toBe('GEN');
+      expect(await gstInvoicesPage.findInvoice(fullInvoiceNo), `${fullInvoiceNo} in the GEN list`).toBe(true);
+      expect(await gstInvoicesPage.findInvoice(cancelledFullNo), `${cancelledFullNo} in the GEN list`).toBe(false);
+      logger.info(
+        `✅ Reservation ${state.guest!.confirmationNo}: credit voucher ${cancelledFullNo} cancelled, ` +
+          `re-issued ${fullInvoiceNo} has a generated e-invoice`
       );
     });
   });

@@ -8,6 +8,8 @@ import { ReservationCancelAvailabilityPage } from '../Availability/ReservationCa
 const CHARGE_LIST_API = '/Cashiering/Posting/GetChargeList';
 /** Used by Add Charge AND by Settlement. */
 const POST_CHARGE_API = '/Cashiering/Posting/UpdateOtherCharges';
+/** Add Charge of a Room Charge (RMCH) posts here instead, after the "Posted at Night Audit" question. */
+const ROOM_CHARGE_API = '/Cashiering/Posting/UpdateRoomCharge';
 const FOLIO_RATE_API = '/Cashiering/Posting/GetFolioRate';
 const FOLIO_SUMMARY_API = '/Cashiering/GetFolioSummaryList';
 const FOLIO_DETAILS_API = '/Cashiering/GetFolioDetailsData';
@@ -94,6 +96,9 @@ export interface FolioTransaction {
  *   (`charge_Rate`, pre-filled with the folio balance via `Cashiering/Posting/GetFolioRate`), Quantity, **Reference***
  *   (`input-control[formcontrolname="reference"]`), Remarks → Settle → POST `Cashiering/Posting/UpdateOtherCharges` → swal
  *   "Details created/updated successfully." Folio then shows "Cash Collection -<amount>" and Balance 0.00.
+ * - Posting a **Room Charge** (RMCH) first asks swal "Should Room Charge be Posted at Night Audit" (Yes/No): `postCharge`
+ *   answers No (post now), and the posting goes to `Cashiering/Posting/UpdateRoomCharge` (`ws_Room_Charge:"Y"`) instead of
+ *   `UpdateOtherCharges`; RMCH 1000 adds room CGST 60 + Room SGST 60. (Verified 2026-11-26 on a group folio.)
  * - A **checked-out** guest's Cashiering has no Add Charge / Collect Payment / Settlement buttons: wait for the folio total.
  * - **View all transactions** (`h6` link under the folio balance) expands an `app-data-grid` in place (POST
  *   `Cashiering/GetFolioDetailsData`). Columns via `[data-col-field]`: charge_Description, ws_Description, amount,
@@ -147,6 +152,7 @@ export class GstCashieringPage extends BasePage {
   private readonly swalPopup: Locator;
   private readonly swalMessage: Locator;
   private readonly swalConfirmButton: Locator;
+  private readonly swalNoButton: Locator;
 
   constructor(page: Page, context: BrowserContext) {
     super(page, context);
@@ -194,6 +200,7 @@ export class GstCashieringPage extends BasePage {
     this.swalPopup = this.page.locator('.swal2-popup');
     this.swalMessage = this.page.locator('.swal2-popup .swal2-html-container');
     this.swalConfirmButton = this.page.locator('.swal2-popup .swal2-confirm');
+    this.swalNoButton = this.page.locator('.swal2-popup button:visible').filter({ hasText: /^\s*No\s*$/ });
   }
 
   // ──────────────────────────────────────────────────────────────
@@ -403,13 +410,24 @@ export class GstCashieringPage extends BasePage {
     if (options.reference) await this.referenceInput.fill(options.reference);
     if (options.remarks) await this.remarksInput.fill(options.remarks);
 
-    const post = this.page.waitForResponse(r => r.url().includes(POST_CHARGE_API), { timeout: 60000 });
+    const post = this.page.waitForResponse(r => r.url().includes(POST_CHARGE_API) || r.url().includes(ROOM_CHARGE_API), {
+      timeout: 60000,
+    });
     const folioReload = this.page.waitForResponse(r => r.url().includes(FOLIO_SUMMARY_API), { timeout: 60000 }).catch(() => null);
     await this.elementActions.click(this.postButton, 'Post (Add Charge)');
+    // A Room Charge first asks "Should Room Charge be Posted at Night Audit" (Yes/No): No posts it now
+    const asked = await Promise.race([
+      post.then(() => false, () => false),
+      this.swalNoButton.waitFor({ state: 'visible', timeout: 60000 }).then(() => true, () => false),
+    ]);
+    if (asked) {
+      const question = ((await this.swalMessage.textContent()) ?? '').replace(/\s+/g, ' ').trim();
+      await this.elementActions.click(this.swalNoButton, `No ("${question}")`);
+    }
     const response = await post;
     const body = (await response.json().catch(() => ({}))) as { is_success?: boolean; message?: string };
     if (!response.ok() || body.is_success === false) {
-      throw new Error(`UpdateOtherCharges failed: HTTP ${response.status()} ${body.message ?? ''}`);
+      throw new Error(`${response.url().split('/').pop()} failed: HTTP ${response.status()} ${body.message ?? ''}`);
     }
     const message = await this.confirmSwal();
     await this.addChargePanel.waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});

@@ -2,6 +2,7 @@ import { Page, BrowserContext } from '@playwright/test';
 import { BasePage } from '../core/BasePage';
 import { ElementActions } from '../utils/ElementActions';
 import logger from '../core/Logger';
+import { PropertyIdentifier, resolvePropertyIdentifier } from '../utils/PropertyConfig';
 
 export class SelectProperty extends BasePage {
   private elementActions: ElementActions;
@@ -50,7 +51,19 @@ export class SelectProperty extends BasePage {
         try {
           const icon = propertyIcons[i];
 
-          // Get the parent button element (usually the icon is inside a button)
+          // Current layout (verified 2026-11-20): a table, one <tr> per property with
+          // <td>CODE</td><td>Name</td><td><a><i class="mdi mdi-login"/></a></td>. The <a> has no text.
+          const row = icon.locator('xpath=ancestor::tr[1]');
+          if ((await row.count()) > 0) {
+            const cells = (await row.locator('td').allTextContents()).map(c => c.trim());
+            if (cells[0]) {
+              properties.push({ index: i, code: cells[0].toUpperCase(), name: cells[1] || cells[0] });
+              logger.info(`[${i}] ${cells[0]} - ${cells[1] ?? ''}`);
+              continue;
+            }
+          }
+
+          // Older card layout: get the parent button element (usually the icon is inside a button)
           // [last()] = nearest ancestor (union is in document order), so textContent() stays strict-mode safe
           const button = icon.locator('xpath=(ancestor::button | ancestor::div[contains(@class, "btn")] | ancestor::a)[last()]');
 
@@ -174,10 +187,20 @@ export class SelectProperty extends BasePage {
    * - Selection page shows a single property: that one is selected, whatever was requested.
    * - Several properties: selects by index or code (defaults to index 0).
    *
-   * @param propertyIdentifier - index (0, 1, 2) or code ('WDUBI', 'WEBIN', 'WEBBE')
+   * The property comes from PROPERTY_CODE / PROPERTY_INDEX in config/.env.<ENV> when set
+   * (see src/utils/PropertyConfig.ts); `propertyIdentifier` is only the fallback.
+   *
+   * @param propertyIdentifier - fallback index (0, 1, 2) or code ('WDUBI', 'WEBIN', 'WEBBE')
+   * @param timeout - how long to wait for the selection page or the app home
+   * @param ignoreEnv - true to use `propertyIdentifier` even when the env file sets a property
    * @returns the selected property code, when it can be determined
    */
-  async selectPropertyIfRequired(propertyIdentifier?: number | string, timeout: number = 15000): Promise<string | undefined> {
+  async selectPropertyIfRequired(
+    requestedProperty?: PropertyIdentifier,
+    timeout: number = 15000,
+    ignoreEnv = false
+  ): Promise<string | undefined> {
+    const propertyIdentifier = resolvePropertyIdentifier(requestedProperty, ignoreEnv);
     // The "Select a property" heading can flash briefly even when the app then auto-selects the
     // only property, so wait for real property icons or the app home footer instead of the heading.
     const propertyIcons = this.page.locator(this.PROPERTY_ICON_LOCATOR);

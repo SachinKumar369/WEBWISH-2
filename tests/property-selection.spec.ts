@@ -58,7 +58,7 @@ test.describe('Property Selection Tests', () => {
 
       // Login
       logger.info('Performing login...');
-      await loginPage.loginWithPropertySelection(user.username, user.password, 0);
+      await loginPage.loginWithPropertySelection(user.username, user.password, 0, { ignoreEnvProperty: true });
       logger.info('✅ Login completed with property selection (index 0)');
 
       // Verify
@@ -82,7 +82,7 @@ test.describe('Property Selection Tests', () => {
 
       // Login with property index 1
       logger.info('Performing login...');
-      await loginPage.loginWithPropertySelection(user.username, user.password, 1);
+      await loginPage.loginWithPropertySelection(user.username, user.password, 1, { ignoreEnvProperty: true });
       logger.info('✅ Login completed with property selection (index 1)');
 
       // Verify
@@ -106,7 +106,7 @@ test.describe('Property Selection Tests', () => {
 
       // Login with property code
       logger.info('Performing login...');
-      await loginPage.loginWithPropertySelection(user.username, user.password, 'WDUBI');
+      await loginPage.loginWithPropertySelection(user.username, user.password, 'WDUBI', { ignoreEnvProperty: true });
       logger.info('✅ Login completed with property selection (WDUBI)');
 
       // Verify
@@ -130,7 +130,7 @@ test.describe('Property Selection Tests', () => {
 
       // Login with property code
       logger.info('Performing login...');
-      await loginPage.loginWithPropertySelection(user.username, user.password, 'WEBIN');
+      await loginPage.loginWithPropertySelection(user.username, user.password, 'WEBIN', { ignoreEnvProperty: true });
       logger.info('✅ Login completed with property selection (WEBIN)');
 
       // Verify

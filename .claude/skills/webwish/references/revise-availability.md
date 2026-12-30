@@ -118,3 +118,106 @@ reviseAvailabilityForRange(from, to, type, value)   // value 0 = reset
 ## Exploring the live UI
 
 See [exploring-live-ui.md](exploring-live-ui.md).
+
+## Full exploratory retest on BDAR (verified 2026-12-07, Playwright MCP, user CR01)
+
+Business date 16/11/2026. Test data: DMK 22–25 Nov 2026 and all types 10–12 Mar 2027 (both clean beforehand, all
+restored afterwards; DMK 16–17 Nov carries someone else's +2, left alone). EXK / EXT are in the filter but have no rooms
+(not in the eye grid, `Get_RoomTypeAvailability` returns `[]`).
+
+APIs: `Get_RoomTypeAvailability` (calendar), `Validate_RoomTypeAvailability` (on opening Set Restrictions),
+`Update_RoomTypeAvailability` (one type), `Update_MultipleRoomTypeRateCodeAvailability` (`Apply_On_All:"RT"`),
+`Update_RateCodeAvailability` (rate code selected), `Master/DateWiseLog/LogAvailabilityManagement` (toolbar Log).
+Restriction codes: N Remove, A Close for Arrival, D Close for Departure, B Only Stay Thru, S Stay Close (cell labels:
+"Closed to Arrival", "Closed to Departure", "Stay thru", "Stop Sell"). Booking errors: 7133 / 7134 / "Only stay thru." / 779 "Stay Close".
+
+Prompt "select more days?" shows only Yes / No (Cancel is hidden); Escape acts like No. Advance Selection: no weekday
+ticked = all days; reversed range is sorted; Thu checkbox is labelled "Thr".
+
+| Area | Result |
+|---|---|
+| Over / Under Booking 5, Under 88 (= free rooms), reset (clear Type + 0) | exact on the eye grid; Total Saleable unchanged |
+| Under 89 (> free) | 400 "Total Rooms cannot be less than Max Booked Rooms. (2761)" |
+| Type + 0 | client swal "Booking Level Cannot be 0" |
+| A / D / S enforcement on New Reservation | A blocked at "+", D only at Next (`CreateReservationTemp` 400 7134), S blocked at "+"; stays ending before / starting after allowed |
+| Rate-code restriction | stored per rate code, room-type level untouched |
+| Apply to all room types | applied to all 14 types, but ~110 s for 3 days, types update one by one |
+
+**Defects (2026-12-07):**
+1. **Every save response returns `data.sharedSettings` with the DB connection (server, DB, user, plaintext password)**
+   (`Update_RoomTypeAvailability`, `Update_MultipleRoomTypeRateCodeAvailability`). Never log raw response bodies of these calls.
+2. Length of Stay and Booking Days values are never sent (`min_Los/max_Los/min_Booking_Days/max_Booking_Days` always 0),
+   yet the save says "Details created/updated successfully."
+3. Booking Days has no min > max check (LOS has an inline one); Booking Days inputs keep a pre-filled "0" so typing appends ("02", "01").
+4. "Only Stay Thru" refuses true stay-through bookings (arrive 21, depart 26 around a 22–25 B range → "Only stay thru."): behaves like Stay Close.
+5. Over Booking with an empty value → raw SQL error "Cannot insert the value NULL into column 'booking_level', table 'pmsdb.WISH.room_type_availability'… (500)" and the dialog closes.
+6. "Revise Availability By" (`type=number`, maxlength 2 ignored) accepts 12345 → saved, eye grid shows 12,433 rooms for DMK; 11 digits → generic "One or more validation errors occurred."
+7. Filter with Year cleared → request sent with `year:""` → 400 "One or more validation errors occurred.", the filter closes and the calendar renders year 1900 ("Room Restrictions 0").
+8. Revise Availability ticked with no Type and no value saves as "reset" without warning.
+9. Advance Selection range crossing 31 Dec silently drops the next-year dates; a past start date gives "Date is Mandatory".
+10. Opening Set Restrictions with a Rate Code filter keeps the loader ~53–65 s; Apply-all save ~110 s for 3 days.
+11. Log: "updated From None To 0" for untouched fields, empty entries for no-op saves, "From Arrival Closed To" (blank).
+12. Duplicate DOM id `chkbookingDays` (Set Booking Days and Apply-all checkboxes).
+- Not reproduced: in one long session the calendar drag started selecting only the first day (the prompt fired on the first
+  mouse move) after many dialogs; a fresh login with the same sequence worked. Use Advance Selection in specs.
+
+## Retest on BDAR (verified 2026-12-16, CDP probes, CR01)
+
+OBC, June 2027 (all restored, every type checked clean for May–June via `Get_RoomTypeAvailability`). Bug list:
+`testcases/BDAR_Allotment-Restrictions-OOO_2026-12-16.md`.
+
+- **Advance Selection flow:** toolbar Advance Selection → "Adv. Date Selection" modal (one text range input `DD/MM/YYYY to DD/MM/YYYY`,
+  All Days / Mon…Sun checkboxes with ids `All Daysfalse`, `Mondayfalse`…) → Apply → cells get `.is-sel`, **no dialog and no "more days?"
+  prompt** → toolbar **Save** (enabled only with a selection) opens Set Restrictions.
+- Dialog checkbox ids now carry the label + state, e.g. `Revise Availability (To reset save as 0)true`: select with
+  `input[type=checkbox][id^="Revise"]` / `[id^="Set Length"]` / `[id^="Set Booking"]` / `[id^="Apply above"]` and JS-click.
+  Field labels: Type, Revise Availability By (number), Min/Max length of stay, Min/Max Booking Days (text).
+- Success swal can close by itself before `.swal2-confirm` is clicked: make that click tolerant, or a "failed" step has in fact saved.
+- `Get_RoomTypeAvailability` body `{room_Type, year, rate_Code:''}` → `{availability:[…365 days], weekends}` with `close_Indicator`
+  (N = none), `booking_Level`, `min_Los`, `max_Los`, `min_Booking_Days`, `max_Booking_Days`: use it to verify clean-up per type.
+  Saving Revise/LOS without picking a code stores `close_Indicator:" "` instead of "N" (saving N fixes it).
+- **Fixed since 2026-12-07:** LOS values are sent and enforced at "+" ("Min Length of stay must be 2.", "Max Length of stay must
+  be 3."); LOS Min > Max is blocked in the dialog; Over Booking with an empty value → client "Booking Level Cannot be 0".
+- **Still open:** `sharedSettings` (15 keys incl. a password) in `Update_RoomTypeAvailability`; Over Booking 12345 accepted (OBC 12,383);
+  Revise ticked with no type/value = silent reset; Booking Days Min 5 > Max 2 saved (booking then refused at Next 870 "Bookings can be
+  made up to 2 days prior to the Arrival Date."); Only Stay Thru refuses a real stay-through new booking (but an extension through it is
+  allowed); D is refused only at Next (7134); apply-all ~95 s for one day.
+- Enforcement that passed: A at "+" (incl. waitlist), move arrival onto A → 7133, extend through A/D OK, shorten/extend onto D → 7134,
+  extend into S → 779 "Stay Close", leaving on the first S day allowed, Under Booking 38 = free OK / 39 → 2761, Under leaving 0 →
+  "Room not available." at "+". Group/group block on an A date: allowed, pick-up 7133 (defect).
+
+## Regression seen 2026-12-23 (BDAR, CR01)
+- Revise Availability reset is blocked in the dialog: value 0 (with Type Over Booking, or with no Type) → client swal "Booking Level Cannot be 0",
+  nothing sent, although the checkbox label still says "(To reset save as 0)". Reset via the API instead (payload in
+  [availability.md](availability.md#group-block-path-run-verified-2026-12-23-cdp-probes-cr01--cr02)). A group block counts as booked: lowering
+  an overbooking it relies on is refused "Total Rooms cannot be less than Max Booked Rooms." (2761).
+
+## Retest on BDAR with CR03 (verified 2026-12-23, Playwright MCP)
+OBS 09–11/03/2027 (restored; OBS 2027 verified clean). Bug list:
+`testcases/BDAR_RM_CR03_Rate-Manager_Rate-Management_Availability-Management_Bug-List_2026-12-23.md`.
+- Set Restrictions now opens with the restriction ng-select on `--select--` (not N). Saving with nothing chosen → success and
+  `close_Indicator:""` (stored " ").
+- Reset: Type cleared + 0 works again; Type + 0 → "Booking Level Cannot be 0".
+- Booking Days Min > Max now blocked (message wrongly says "Min Los …"). LOS inputs strip "." → "2.5" becomes 25.
+- Rate-code dialog opens in ~6 s (was 53–65 s). `Update_RateCodeAvailability` also leaks `sharedSettings` (redact in probes).
+- Still open: credential leak, Over Booking 12345, silent reset, Year cleared → 400 + "Room Restrictions 0", year-end range drop,
+  past range "Date is Mandatory", Log "From None To 0", duplicate id `chkbookingDays`. One save hit a raw SQL deadlock (500), retry OK.
+- Advance Selection modal does not close with Escape: use its Close button.
+
+## Full retest on BDAR with CR03 (verified 2026-12-24, CDP probes)
+OBP (2 rooms) Apr–May 2027 + all types 06–07/05/2027, all restored (2027 scan clean except the pre-existing OBS Mar/Apr +5 and
+DSK Jan 999/12345). Bug list: `testcases/BDAR_AM_CR03_Availability-Management_Bug-List_2026-12-24.md`.
+- **FIXED:** save responses no longer carry `sharedSettings` (`data:""`) for all three Update_* calls.
+- **NEW High:** Apply-all fails 2761 on the first small type (alphabetical by code, stops at HDC) but the types before it
+  (DMK, DMT, DPS, DSK, DST) are already saved: no rollback. Verify every type after an apply-all error.
+- **Regression:** Booking Days Min > Max saves again (blocked on 23/12). LOS Min > Max still blocked inline.
+- New: no Type + value → sent as Under Booking (negative); Revise By "2.5" → 25, "-5" → 5; Advance Selection "31/02/2027" →
+  03/03/2027 selected; partly past range → cut to the last date + "Date is Mandatory"; Filter without Room Type applies (error only
+  at Save "Select Either Room Type or Rate Code"); S is "Stop Sell" in the cell aria-label. Single-type save 7–10 s, rate code 0.45 s,
+  apply-all 94–103 s.
+- With a Rate Code in the filter, Set Restrictions shows only the restriction code, LOS and Booking Days (no Revise, no Apply-all).
+- Enforcement on New Reservation (full page, same URL `FDSK_QWGST01` as Guest Management, open with
+  `button[title="New Reservation"]`; Next/Close via CSS `button:visible` hasText, `getByRole` fails under aria-hidden): A/S/LOS/
+  Under→0 refused at "+", D and Booking Days at Next (7134 / 870); B still refuses a real stay-through ("Only stay thru.").
+- Probe tips: replayed API headers expire (401 "Unauthorized Access..."): re-capture them by clicking toolbar Refresh. The summary
+  field to compare is `avl_With_Booking` (`available` ignores revisions). Mixed-value selections open the dialog blank.

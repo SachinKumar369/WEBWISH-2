@@ -1,15 +1,15 @@
 {
-  "timestamp": "2026-11-20T13:27:21.363Z",
-  "runStatus": "passed",
-  "totalDurationMs": 205335,
-  "totalTests": 16,
-  "passed": 16,
-  "failed": 0,
+  "timestamp": "2026-12-19T07:38:39.843Z",
+  "runStatus": "interrupted",
+  "totalDurationMs": 150889,
+  "totalTests": 3,
+  "passed": 0,
+  "failed": 2,
   "skipped": 0,
   "timedOut": 0,
-  "interrupted": 0,
+  "interrupted": 1,
   "retriedPassed": 0,
-  "passRate": 100,
+  "passRate": 0,
   "environment": "dev",
   "browser": "mixed",
   "reports": {
@@ -18,183 +18,86 @@
     "junit": "test-results/junit.xml",
     "json": "test-results/test-results.json"
   },
-  "failedTests": [],
+  "failedTests": [
+    {
+      "title": "test",
+      "fullTitle": " > chromium > form\\kaj.spec.ts > test",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\form\\kaj.spec.ts",
+      "project": "chromium",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 13606,
+      "retry": 0,
+      "error": "Error: locator.click: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'सत्यापित करें' })\u001b[22m\n\u001b[2m    - locator resolved to <input disabled type=\"submit\" value=\"सत्यापित करें\" data-epic-disabled=\"1\" class=\"btn btn-saffron\" id=\"MainContent_btnVerifyCaptcha\" name=\"ctl00$MainContent$btnVerifyCaptcha\"/>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    3 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is not stable\u001b[22m\n\u001b[2m  9 × retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m      - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is not stable\u001b[22m\n\u001b[2m  4 × retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m      - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 500ms\u001b[22m\n",
+      "attachments": [
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium\\video.webm",
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium\\error-context.md"
+      ]
+    },
+    {
+      "title": "test",
+      "fullTitle": " > chromium > form\\kaj.spec.ts > test",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\form\\kaj.spec.ts",
+      "project": "chromium",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 14449,
+      "retry": 0,
+      "error": "TimeoutError: locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'सत्यापित करें' })\u001b[22m\n\u001b[2m    - locator resolved to <input disabled type=\"submit\" value=\"सत्यापित करें\" data-epic-disabled=\"1\" class=\"btn btn-saffron\" id=\"MainContent_btnVerifyCaptcha\" name=\"ctl00$MainContent$btnVerifyCaptcha\"/>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    19 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "attachments": [
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium-repeat1\\test-failed-1.png",
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium-repeat1\\video.webm",
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium-repeat1\\error-context.md"
+      ]
+    }
+  ],
   "tests": [
     {
-      "title": "GST_INV_001: Login and load the property GST data",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_001: Login and load the property GST data",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "title": "test",
+      "fullTitle": " > chromium > form\\kaj.spec.ts > test",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\form\\kaj.spec.ts",
       "project": "chromium",
-      "status": "passed",
+      "status": "failed",
       "expectedStatus": "passed",
-      "durationMs": 10120,
+      "durationMs": 13606,
       "retry": 0,
-      "attachments": []
+      "error": "Error: locator.click: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'सत्यापित करें' })\u001b[22m\n\u001b[2m    - locator resolved to <input disabled type=\"submit\" value=\"सत्यापित करें\" data-epic-disabled=\"1\" class=\"btn btn-saffron\" id=\"MainContent_btnVerifyCaptcha\" name=\"ctl00$MainContent$btnVerifyCaptcha\"/>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    3 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is not stable\u001b[22m\n\u001b[2m  9 × retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m      - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is not stable\u001b[22m\n\u001b[2m  4 × retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m      - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 500ms\u001b[22m\n",
+      "attachments": [
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium\\video.webm",
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium\\error-context.md"
+      ]
     },
     {
-      "title": "GST_INV_002: Create a guest reservation with an Ar Id",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_002: Create a guest reservation with an Ar Id",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "title": "test",
+      "fullTitle": " > chromium > form\\kaj.spec.ts > test",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\form\\kaj.spec.ts",
       "project": "chromium",
-      "status": "passed",
+      "status": "failed",
       "expectedStatus": "passed",
-      "durationMs": 41264,
+      "durationMs": 14449,
       "retry": 0,
-      "attachments": []
+      "error": "TimeoutError: locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'सत्यापित करें' })\u001b[22m\n\u001b[2m    - locator resolved to <input disabled type=\"submit\" value=\"सत्यापित करें\" data-epic-disabled=\"1\" class=\"btn btn-saffron\" id=\"MainContent_btnVerifyCaptcha\" name=\"ctl00$MainContent$btnVerifyCaptcha\"/>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    19 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "attachments": [
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium-repeat1\\test-failed-1.png",
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium-repeat1\\video.webm",
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium-repeat1\\error-context.md"
+      ]
     },
     {
-      "title": "GST_INV_003: Check in the guest",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_003: Check in the guest",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
+      "title": "test",
+      "fullTitle": " > chromium > form\\kaj.spec.ts > test",
+      "file": "E:\\Automation Project\\WebWish 2\\tests\\form\\kaj.spec.ts",
       "project": "chromium",
-      "status": "passed",
+      "status": "interrupted",
       "expectedStatus": "passed",
-      "durationMs": 13960,
+      "durationMs": 11171,
       "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_004: Add GST billing details to the reservation",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_004: Add GST billing details to the reservation",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 17294,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_005: View Cashiering and post a charge",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_005: View Cashiering and post a charge",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 6415,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_006: Settle the folio by cash",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_006: Settle the folio by cash",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 3078,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_007: Check out the guest",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_007: Check out the guest",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 15284,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_008: Fetch the invoice number from View all transactions",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_008: Fetch the invoice number from View all transactions",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 1746,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_009: Open Accounting → Gst Invoices for the business date",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_009: Open Accounting → Gst Invoices for the business date",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 2686,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_010: Generate the e-invoice online",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_010: Generate the e-invoice online",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 19054,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_011: Find the invoice under Generated e-invoices",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_011: Find the invoice under Generated e-invoices",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 3427,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_012: Cancel the generated e-invoice",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_012: Cancel the generated e-invoice",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 8431,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_013: Find the invoice under Cancelled e-invoices",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_013: Find the invoice under Cancelled e-invoices",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 13723,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_014: The cancelled invoice is re-issued under the next number in Non-generated e-invoices",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_014: The cancelled invoice is re-issued under the next number in Non-generated e-invoices",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 10842,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_015: Generate the e-invoice of the re-issued invoice online",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_015: Generate the e-invoice of the re-issued invoice online",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 12785,
-      "retry": 0,
-      "attachments": []
-    },
-    {
-      "title": "GST_INV_016: Find the re-issued invoice under Generated e-invoices",
-      "fullTitle": " > chromium > GSTInvoice\\gst-invoice.spec.ts > GST Invoice - guest, check-in, billing details and charge posting > GST_INV_016: Find the re-issued invoice under Generated e-invoices",
-      "file": "E:\\Automation Project\\WebWish 2\\tests\\GSTInvoice\\gst-invoice.spec.ts",
-      "project": "chromium",
-      "status": "passed",
-      "expectedStatus": "passed",
-      "durationMs": 8870,
-      "retry": 0,
-      "attachments": []
+      "error": "Error: locator.click: Test ended.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'सत्यापित करें' })\u001b[22m\n\u001b[2m    - locator resolved to <input disabled type=\"submit\" value=\"सत्यापित करें\" data-epic-disabled=\"1\" class=\"btn btn-saffron\" id=\"MainContent_btnVerifyCaptcha\" name=\"ctl00$MainContent$btnVerifyCaptcha\"/>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    15 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "attachments": [
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium-repeat2\\test-failed-1.png",
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium-repeat2\\video.webm",
+        "E:\\Automation Project\\WebWish 2\\test-results\\form-kaj-test-chromium-repeat2\\error-context.md"
+      ]
     }
   ]
 }

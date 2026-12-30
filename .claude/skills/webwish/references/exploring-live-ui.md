@@ -63,7 +63,7 @@ Keep these scripts in the session scratchpad, **not** in the repo.
    ```js
    const { chromium } = require('E:/Automation Project/WebWish 2/node_modules/@playwright/test');
    (async () => {
-     const browser = await chromium.connectOverCDP('http://localhost:9333');
+     const browser = await chromium.connectOverCDP('http://127.0.0.1:9333');
      const page = browser.contexts()[0].pages()[0];
      const fn = require(require('path').resolve(process.argv[2]));
      try { const r = await fn(page); console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 1)); }

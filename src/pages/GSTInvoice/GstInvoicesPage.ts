@@ -133,6 +133,12 @@ interface ExportDetailLine {
  * - A failed generation leaves the "Generate Options" floating panel open over the dialog (it blocks every click until
  *   its Close is pressed). After the 2026-11-18 patch, generating re-issued invoice 336 failed with HTTP 400
  *   "Error Code :500 Err Message : Assigned room is not CLEAN." (from `ProcessOnlineInvoiceDetails`).
+ * - **Credit vouchers** (Cashiering → Invoice/Credit Voucher, `GstCreditVoucherPage`) are listed here too, as type CI
+ *   ("PMS -CI ; Invoice-#WEBCV16 ; InvoiceType-Credit ; …"), and go through the same NON → Generate → GEN → Cancel Invoice →
+ *   CXI (type CX) cycle; the cancel re-issues the voucher under the next CREDIT VOUCHER number (CV16 → CV17, type CI, same
+ *   account id) in NON. `SaveInvoiceOnline` / `CancelInvoice` send only the number ("16"; cancel `invoice_Ind` "C"), so
+ *   select a voucher by its full number ("WEBCV16" from {@link getListedInvoices}): "16" alone could match an invoice too.
+ *   (Verified 2026-11-20.)
  * - Since the 2026-11-18 patch the group header reads "PMS -RG;Invoice-#WEBIN336 ;InvoiceType-Regular;ClientName- …
  *   ;ClientGstIn-…[;EInvoiceNo-…]" (text in `span.group-title`), so the invoice number is no longer at the end of it.
  */
@@ -282,7 +288,11 @@ export class GstInvoicesPage extends BasePage {
     logger.info('Opening Accounting → Gst Invoices from the left menu');
     await this.page.mouse.move(10, 400);
     await this.accountingMenu.waitFor({ state: 'visible', timeout: 15000 });
-    await this.elementActions.click(this.accountingMenu, 'Accounting (left menu)');
+    // The module stays expanded once opened, and a second click folds it: expand only when "Gst Invoices" is hidden
+    for (let attempt = 0; attempt < 2 && !(await this.gstInvoicesMenu.isVisible().catch(() => false)); attempt++) {
+      await this.elementActions.click(this.accountingMenu, 'Accounting (left menu)');
+      await this.gstInvoicesMenu.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    }
 
     const datesLoaded = this.page.waitForResponse(r => r.url().includes(INVOICE_DATES_API) && r.ok(), { timeout: 60000 });
     await this.elementActions.click(this.gstInvoicesMenu, 'Gst Invoices (left menu)');
@@ -524,14 +534,18 @@ export class GstInvoicesPage extends BasePage {
   //  Listed invoices (from the last list response)
   // ──────────────────────────────────────────────────────────────
 
-  /** Invoices of the list the dialog currently shows (all pages), from its last `GetGSTExportDetails` response. */
+  /**
+   * Invoices of the list the dialog currently shows, from its last `GetGSTExportDetails` response. Keyed by the full number:
+   * invoices ("WEBIN355") and credit vouchers ("WEBCV16") have separate number series.
+   */
   getListedInvoices(): ListedGstInvoice[] {
     const byNo = new Map<string, ListedGstInvoice>();
     for (const line of this.listedLines) {
       const fullInvoiceNo = String(line.invoice_No ?? '').trim();
       const invoiceNo = String(line.numeric_Invoice_No ?? '').trim() || fullInvoiceNo.replace(/^\D*/, '');
-      if (!invoiceNo || byNo.has(invoiceNo)) continue;
-      byNo.set(invoiceNo, {
+      const key = fullInvoiceNo || invoiceNo;
+      if (!invoiceNo || byNo.has(key)) continue;
+      byNo.set(key, {
         invoiceNo,
         fullInvoiceNo,
         accountId: String(line.account_Id ?? '').trim(),
@@ -543,15 +557,22 @@ export class GstInvoicesPage extends BasePage {
 
   /**
    * Invoices of account `accountId` in the current list, except `excludeInvoiceNo`, lowest number first. After an e-invoice
-   * cancel, the NON list holds the re-issued invoice of the same folio.
+   * cancel, the NON list holds the re-issued invoice (or credit voucher) of the same folio.
+   * @param invoiceTypes only these types (e.g. ['CI'] for credit vouchers); empty = all types
    */
-  findInvoicesOfAccount(accountId: string, excludeInvoiceNo = ''): ListedGstInvoice[] {
+  findInvoicesOfAccount(accountId: string, excludeInvoiceNo = '', invoiceTypes: string[] = []): ListedGstInvoice[] {
     const found = this.getListedInvoices()
       .filter(i => i.accountId === accountId.trim() && i.invoiceNo !== excludeInvoiceNo)
+      .filter(i => !invoiceTypes.length || invoiceTypes.includes(i.invoiceType))
       .sort((a, b) => Number(a.invoiceNo) - Number(b.invoiceNo));
     const listed = found.map(i => `${i.fullInvoiceNo} [${i.invoiceType}]`).join(', ') || 'none';
     logger.info(`Invoices of account ${accountId} in the list (${this.listedLines.length} lines): ${listed}`);
     return found;
+  }
+
+  /** True while the per-date Gst Invoices dialog is open. */
+  async isInvoicesDialogOpen(): Promise<boolean> {
+    return this.invoicesDialog.isVisible().catch(() => false);
   }
 
   /** Close the per-date Gst Invoices dialog. */

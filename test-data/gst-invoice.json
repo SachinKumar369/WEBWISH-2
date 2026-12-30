@@ -29,6 +29,24 @@
       },
       "checkout": {
         "reference": "GST checkout automation"
+      },
+      "creditVoucher": {
+        "chargeCode": "RMCH"
+      },
+      "groupInvoice": {
+        "roomType": "Classic Heritage",
+        "rooms": 1,
+        "rateCode": "Rack Rate",
+        "marketSegment": "Celebration",
+        "businessSource": "Others",
+        "domicile": "India",
+        "charge": {
+          "code": "RMCH",
+          "amount": 1000,
+          "quantity": 1,
+          "reference": "GST group invoice automation",
+          "remarks": "Posted by GST_GRP automation"
+        }
       }
     }
   }

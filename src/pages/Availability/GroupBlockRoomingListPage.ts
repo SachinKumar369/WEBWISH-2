@@ -515,10 +515,22 @@ export class GroupBlockRoomingListPage extends BasePage {
     return { groupId, message };
   }
 
-  /** Open group `groupId` from Group Management (…/RC/<group id>). */
-  async openGroup(groupId: string): Promise<void> {
+  /**
+   * Open group `groupId` from Group Management (…/RC/<group id>).
+   * @param statusLegend status legend to click first (its `li.legend__item` title, e.g. "Inhouse") for a group the default
+   *   "Status: Reserved" filter hides. The legend sticks until Group Management is left and reopened (verified 2026-11-11).
+   */
+  async openGroup(groupId: string, statusLegend = ''): Promise<void> {
     if (this.page.url().includes(`/RC/${groupId}`) && (await this.groupDetailsHeading.isVisible().catch(() => false))) return;
     await this.navigateToGroupManagement();
+    if (statusLegend) {
+      const reload = this.page.waitForResponse(r => r.url().includes(GROUP_SEARCH_API) && r.ok(), { timeout: 30000 }).catch(() => null);
+      await this.elementActions.click(
+        this.page.locator(`li.legend__item[title="${statusLegend}"] button.legend__button`),
+        `${statusLegend} legend (Group Management)`
+      );
+      await reload;
+    }
     const row = await this.searchGroup(groupId);
     const blockLoaded = this.page.waitForResponse(r => r.url().includes(GET_GROUP_BLOCK_API) && r.ok(), { timeout: 60000 }).catch(() => null);
     // Row action icons can be covered by the grid overlay → JS click
@@ -533,7 +545,8 @@ export class GroupBlockRoomingListPage extends BasePage {
   async getGroupHeader(): Promise<{ confirmationNo: string; status: string }> {
     const badges = (await this.groupHeaderBadges.allTextContents()).map(t => t.trim());
     const confirmationNo = badges.find(b => /^\d+$/.test(b)) ?? '';
-    const status = badges.find(b => /^[A-Z][A-Z ]+$/.test(b)) ?? '';
+    // In-house groups show "IH-HOUSE" (sic, 2026-11-26), hence the hyphen
+    const status = badges.find(b => /^[A-Z][A-Z -]+$/.test(b)) ?? '';
     return { confirmationNo, status };
   }
 

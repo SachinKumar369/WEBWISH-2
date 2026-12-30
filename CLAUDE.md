@@ -49,6 +49,7 @@ Modules: Login, FrontDesk (`tests/frontdesk`, lowercase), FrontOfficeSetup (Cash
    const property = getPropertyByIndexFromExcel(1);  // src/utils/PropertyDataProvider (test-data/properties.xlsx)
    await loginPage.loginWithPropertySelection(user.username, user.password, property.code /* or index */);
    ```
+   The property to select is set in `config/.env.<ENV>` with `PROPERTY_CODE` (wins) or `PROPERTY_INDEX` (0-based icon position); when set it overrides the property argument in every spec ([src/utils/PropertyConfig.ts](src/utils/PropertyConfig.ts)). Pass `{ ignoreEnvProperty: true }` as a 4th argument only in specs that test property selection itself.
    Older specs use `testDataManager.getUserCredentials('all')` (reads `test-data/test-data.json`). Alternatives: the `authenticatedPage` fixture in [tests/fixtuers/auth.fixtuers.ts](tests/fixtuers/auth.fixtuers.ts) (folder name is misspelled, keep it), and `createLoggedInReportPage()` in [tests/Reports/report-session.ts](tests/Reports/report-session.ts) for report specs.
 2. Instantiate page objects directly or via `PageFactory.create(page, context, SomePage)`.
 3. Test titles start with a test-case ID, e.g. `'PRR_STATUS_001: should ...'`, `'AGENT_ALLLOT_001 ...'`.

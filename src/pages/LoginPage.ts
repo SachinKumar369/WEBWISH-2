@@ -201,12 +201,16 @@ export class LoginPage extends BasePage {
    * Login and select property
    * @param username - Login username
    * @param password - Login password
-   * @param propertyIdentifier - Optional: property index (0, 1, 2) or code ('WDUBI', 'WEBIN', 'WEBBE')
+   * @param propertyIdentifier - Optional fallback: property index (0, 1, 2) or code ('WDUBI', 'WEBIN', 'WEBBE').
+   *   PROPERTY_CODE / PROPERTY_INDEX in config/.env.<ENV> win over it when set.
+   * @param options.ignoreEnvProperty - true to select `propertyIdentifier` even when the env file sets a property
+   *   (only for specs that test property selection itself)
    */
   async loginWithPropertySelection(
     username: string,
     password: string,
-    propertyIdentifier?: number | string
+    propertyIdentifier?: number | string,
+    options: { ignoreEnvProperty?: boolean } = {}
   ): Promise<string | undefined> {
     try {
       logger.info('Starting login process with property selection');
@@ -220,7 +224,7 @@ export class LoginPage extends BasePage {
       //   });
 
       // Handle property selection
-      const selectedPropertyCode = await this.handlePropertySelection(propertyIdentifier);
+      const selectedPropertyCode = await this.handlePropertySelection(propertyIdentifier, options.ignoreEnvProperty);
 
       logger.info('✅ Login and property selection completed successfully');
       return selectedPropertyCode;
@@ -233,16 +237,17 @@ export class LoginPage extends BasePage {
 
   /**
    * Handle property selection page
-   * @param propertyIdentifier - Can be index (0, 1, 2) or code ('WDUBI', 'WEBIN', 'WEBBE')
-   * If not provided, will select first property (index 0)
+   * @param propertyIdentifier - Fallback index (0, 1, 2) or code ('WDUBI', 'WEBIN', 'WEBBE').
+   * PROPERTY_CODE / PROPERTY_INDEX in config/.env.<ENV> win over it; with neither, index 0 is selected.
+   * @param ignoreEnvProperty - true to use `propertyIdentifier` even when the env file sets a property
    *
    * If the user has only one property, the app auto-selects it and skips the selection page,
    * so nothing is clicked (see SelectProperty.selectPropertyIfRequired).
    */
-  async handlePropertySelection(propertyIdentifier?: number | string): Promise<string | undefined> {
+  async handlePropertySelection(propertyIdentifier?: number | string, ignoreEnvProperty = false): Promise<string | undefined> {
     try {
       logger.info('🏢 Handling property selection...');
-      const selectedPropertyCode = await new SelectProperty(this.page, this.context).selectPropertyIfRequired(propertyIdentifier);
+      const selectedPropertyCode = await new SelectProperty(this.page, this.context).selectPropertyIfRequired(propertyIdentifier, undefined, ignoreEnvProperty);
       logger.info(`✅ Property ready${selectedPropertyCode ? `: ${selectedPropertyCode}` : ''}`);
       return selectedPropertyCode;
     } catch (error) {

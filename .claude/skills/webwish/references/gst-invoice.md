@@ -2,14 +2,86 @@
 
 > Part of the central [webwish](../SKILL.md) skill.
 
-Code: `src/pages/GSTInvoice/` (`GstReservationPage`, `GstBillingDetailsPage`, `GstCashieringPage`) and
+Code: `src/pages/GSTInvoice/` (`GstReservationPage`, `GstBillingDetailsPage`, `GstCashieringPage`, `GstCheckoutPage`,
+`GstInvoicesPage`, `GstCreditVoucherPage`, `GstGroupInvoicePage`), specs `tests/GSTInvoice/gst-group-invoice.spec.ts` (group,
+section "Group invoice") and
 `tests/GSTInvoice/gst-invoice.spec.ts` (`GST_INV_001…005`, serial, one shared session, property WEBMI = index 3).
 Flow so far: book (with Ar Id) → check in → Billing Details → View Cashiering → Add Charge → Settlement (cash) →
 check-out → reopen → View Cashiering → View all transactions → invoice number → Accounting → Gst Invoices → double-click
 the business date → select the invoice → Generate E-Invoice (Online) → gone from NON → listed under GEN → Cancel Invoice
 → gone from GEN → listed under CXI → the folio is re-issued under the next number in NON → generate its e-invoice →
-listed under GEN (`GST_INV_001…016`; `GstCheckoutPage`, `GstInvoicesPage`). Further steps come later.
-The guest ends CHECKED OUT, the first invoice's e-invoice CANCELLED and the re-issued invoice's e-invoice GENERATED.
+listed under GEN (`GST_INV_001…016`; `GstCheckoutPage`, `GstInvoicesPage`) → credit voucher against the re-issued
+invoice → its e-invoice generated → cancelled → re-issued voucher (+1) generated (`GST_INV_017…021`; `GstCreditVoucherPage`).
+The guest ends CHECKED OUT, the first invoice's and the first voucher's e-invoices CANCELLED, the re-issued invoice's and
+the re-issued voucher's e-invoices GENERATED. Full suite 21/21 green 2026-11-20 (4.1 min headless).
+
+## Group invoice (verified 2026-11-26, WEBMI) — `GstGroupInvoicePage`, `tests/GSTInvoice/gst-group-invoice.spec.ts` GST_GRP_001…019
+Flow: New Group (business date → +1, release on BD; dropdowns from `groupInvoice` in gst-invoice.json) → open → **group
+Billing Details with GST No** → block 1 room + rooming list → More → Checkin Group → More → View Cashiering → Add Charge
+(RMCH) → folio card **Generate Invoice** → Gst Invoices NON → generate e-invoice → GEN → cancel → CXI + re-issued (+1) in
+NON → regenerate → GEN. 14/14 green 2026-11-26 (2.4 min headless; group 200092261106, invoice 386 cancelled → 387).
+- **A group invoice without a GST No in the group's Billing Details is NOT listed in Gst Invoices (not even ALL)**: invoice
+  384 of group 200089261106 only appeared after Billing Details were saved. Do the billing step before generating.
+- Group Details → Sections → Billing Details = `app-group-billing-detail`: Billing Instructions, Bill To, GST No,
+  **Billing Address*** (not "Address 1"), Country/State/City/zip plain inputs → Update → POST
+  `GroupReservationSectional/Update_BillingDetails` → "Details created/updated successfully." (dialog stays open). Read back
+  via `Get_GroupBillingDetails`. **Country is stored as 2 characters: "India" comes back "In"** (field maxlength 255;
+  guest Billing Details keep "India") — looks like a defect; the spec asserts the first 2 characters.
+- More (CF group) = Cancel Group / Checkin Group / Copy Group / View Cashiering. Checkin Group → swal "Please Confirm — Are
+  you Sure You Want To Checkin" Yes/No → POST `GroupReservationActions/GroupCheckIn` {"group_Id","reserve_Status":"IH"} →
+  "Group Checked In." → badge **"IH-HOUSE"** (sic; `getGroupHeader()` regex now allows the hyphen). The rooming-list member
+  stays CF. In-house More = Copy Group / Process Checkout / View Cashiering. Group Management hides in-house groups behind the
+  default "Status: Reserved" filter (`li.legend__item[title="Inhouse"] button.legend__button`).
+- More → View Cashiering → `…/SystemSetup/FOCN_QFCN37/RC/<group id>` (no Validate Password seen). Account id = group id.
+  ⋮ = Add Charge, Adhoc Discount, Collect Payment, Invoice/Credit Voucher, Open Group, Paid Out, Post Refund, Process Checkout,
+  Settlement (this is the **page-header ⋮**, `.page-title-box`). With View all transactions open, the transaction grid has a
+  **second ⋮** (`.card-header-button`): Print / Settle / Transfer / **Generate Invoice** (tick a row first) → same swal and
+  the same `GenerateInvoice` request as the folio icon (verified 2026-11-26 afternoon). `GstCreditVoucherPage` used to take
+  the LAST ⋮ and so opened the grid menu → now scoped to `.page-title-box`.
+- Reopen an in-house group: `GstGroupInvoicePage.openInHouseGroup(id)` = `GroupBlockRoomingListPage.openGroup(id, 'Inhouse')`
+  (Group Management → Inhouse legend → `GetGroupSearchData` with `table_Ind:"I"` → search → Open). Verified 2026-11-26.
+- From group Cashiering the left sidebar can be in the Front Office sub-menu (only "Front Desk"); its bottom ← arrow goes back
+  to the module list where Accounting is (seen in the 1440×850 probe browser; the spec's `openGstInvoices()` was fine).
+- **Generate Invoice = folio card icon** (Folio Summary, under "Folio No 1"; tooltips via hover: Print `mdi-printer`,
+  Settlement `mdi-currency-usd`, Transfer `bx-transfer-alt`, Generate Invoice `la-money-check-alt`, Print Invoice
+  `la-file-invoice-dollar`) → swal "Are you Sure want to Generate Invoice" Yes/No → POST `Cashiering/GstInvoice/GenerateInvoice`
+  {"ifc_Ind":"I","ifc_No":0,"folio_No":1,"account_Id":"<group id>"} → `{"data":"385",…}` = invoice number → swal
+  "GST Invoice generated successfully.". Only not-yet-invoiced postings go on it (a 2nd charge → a 2nd invoice); balance stays.
+  View all transactions then shows the number on the charge rows.
+- **⚠ 2026-11-26 16:52, group 200096261106: `GenerateInvoice` answered `{"is_success":true,"data":"392"}` but invoiced
+  nothing.** The charge rows kept Invoice No 0 (also after reopening), and Gst Invoices NON/ALL had nothing for the account.
+  A second try (grid ⋮ → Generate Invoice) returned **392 again**, same result. The identical flow gave 386 at ~14:00. GST_GRP_007
+  fails "No transaction carries an invoice number" → 008–019 skipped. Re-check QC before trusting a red GST_GRP_007.
+- **Add Charge of a Room Charge (RMCH)** asks swal "Should Room Charge be Posted at Night Audit" (Yes/No) and posts via
+  `Cashiering/Posting/UpdateRoomCharge` (not `UpdateOtherCharges`); `GstCashieringPage.postCharge` answers No (post now).
+  RMCH 1000 → + room CGST 60 + Room SGST 60.
+- E-invoice generate / cancel / re-issue behave exactly as for guest invoices (`CancelInvoice` account_Id = group id; re-issued
+  = next invoice number, type RG, same account).
+- Data left on QC: groups 200089261106 (exploration; invoices 384, 385 un-generated in NON), 200090261106 (run stopped at
+  the billing read-back, CONFIRMED, no block), 200091261106 (IN-HOUSE, no invoice), 200092261106 (IN-HOUSE, 386 cancelled, 387 generated).
+  200096261106 (IN-HOUSE, RMCH 1000 posted, "invoice 392" returned twice but not created).
+  All in-house groups + their rooming-list members (CF) remain; no cleanup.
+- **Group credit voucher (GST_GRP_015…019, written 2026-11-26, not yet run green)**: after GST_GRP_014 close the Gst Invoices
+  dialog → `openInHouseGroup` → View Cashiering → `GstCreditVoucherPage.createCreditVoucher(reissued invoice, RMCH)` →
+  then the same CI → GEN → cancel → CX + re-issued CI (+1) → regenerate cycle as GST_INV_017…021, account id = group id.
+
+## Credit voucher e-invoice: generate → cancel → regenerate (verified 2026-11-20, WEBMI) — GST_INV_017…021
+- Raise the voucher in Cashiering (section "Credit voucher" below): `GstCreditVoucherPage.createCreditVoucher(invoiceNo,
+  chargeCode)` (charge from `creditVoucher.chargeCode` in `test-data/gst-invoice.json`, WEBMI `RMCH`). The new number is
+  the one the Credit Voucher view lists that it did not list before.
+- Gst Invoices (business date dialog, NON) lists it as type **CI** "PMS -CI ; Invoice-#WEBCV16 ; InvoiceType-Credit ; …".
+  Generate E-Invoice works as for invoices: `SaveInvoiceOnline` `[{"invoiceNo":"16","invoiceDate":"2026-11-05"}]` →
+  "E invoice generated SuccessFully"; header then gets "EInvoiceNo-…" in GEN.
+- Cancel Invoice (GEN): `CancelInvoice` `[{"account_Id":…,"invoice_No":"16",…,"invoice_Ind":"C","cancel_Reg_Flag":"Y"}]` →
+  "Details created/updated successfully." → voucher in CXI as type **CX**; NON then holds the **re-issued voucher = next
+  voucher number** (CV16 → CV17, CV19 → CV20; type CI, same account id). Regenerating it works like any NON line.
+- The APIs send only the bare number, and invoices and vouchers have separate series (e.g. invoice 16 vs voucher 16), so
+  select vouchers by their FULL number from `getListedInvoices()` ("WEBCV16"; grid search + header regex accept it) and
+  filter `findInvoicesOfAccount(accountId, exclude, ['CI'])`. `getListedInvoices()` is keyed by the full number for this.
+- Left menu: once Accounting has been opened, it stays expanded and a second click on it FOLDS it (Gst Invoices hidden →
+  click timeouts). `openGstInvoices()` expands it only when the "Gst Invoices" link is not visible.
+- Data used: 100000618 (invoice 355 → CV16 cancelled, CV17 generated, exploration), 100000621 (run 1, failed at 018: CV18
+  left un-generated in NON), 100000622 (invoice 362/363, CV19 cancelled, CV20 generated).
 
 ## Gst Invoices dialog rebuilt (verified 2026-11-20 with the Playwright MCP, WEBMI) — full suite 16/16 green
 - The invoice list is now `app-collapsible-grid`: **no pager / page size**; rows live in a `cdk-virtual-scroll-viewport`
